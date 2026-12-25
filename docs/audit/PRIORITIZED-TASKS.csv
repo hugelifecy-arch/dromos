@@ -1,0 +1,927 @@
+"Task ID","Summary","Issue Type","Priority","Epic","Milestone","Due Date","Needed Before","Component","Labels","Assignee Role","Developer Hours Low","Developer Hours High","Founder Hours Low","Founder Hours High","Developer Cost EUR Low","Developer Cost EUR High","Other Cost","Depends On","Closes Findings","Also Touches","Description","Acceptance Criteria","Source Documents"
+"DR-001","Take the open decisions of this audit","Task","P0","Market test","Days 1 to 7","2027-01-10","First real job by phone","Business","decision","Founder","0","0","2","4","0","0","none","","CMP-03 CMP-08 CMP-13 MKT-08 MKT-10 MKT-12 FIN-02","","The other packages wait for these answers. The list stands in 17-DEVELOPMENT-ROADMAP.md, chapter 11.
+
+Steps:
+- Write yes, no or a date behind each line of the decision list.
+- Confirm: every route is accepted, one direction is promoted at a time, Larnaca Airport to Limassol and Paphos first, Ayia Napa after gate 5 at the earliest.
+- Confirm: free at first, later one pass of 9.99 euros for 30 days that starts with a job, the first two jobs free, plans made for 100, 250 and 500 drivers.
+- Confirm: real flight times come after matching, alerts and job givers.
+- Write one page: what DROMOS is for (first only the phone trial, after gate 3 a small tool for the transfer trade, or stop), the largest loss that you accept, your hours a week.","- Every line has an answer and a date.
+- The answers are stored next to the roadmap.
+- The page with purpose, largest loss and hours is dated and signed.","17, 13, 14"
+"DR-002","Make the code repository private and protect all accounts","Task","P1","Safe and honest","Days 1 to 7","2027-01-10","App trial with known drivers","Business","security decision","Founder","0","0","1","2","0","0","GitHub Pro if the rules for the main branch are wanted in a private repository, see 12, section 4.2","","LEG-25","","The code, the business documents and parts of this audit are public today. Whoever gets into one of the main accounts has everything.
+
+Steps:
+- GitHub, Settings, General, Danger Zone, Change visibility, Private.
+- Later the developer tries one small, tested change. From a private repository Vercel publishes only changes of people who have access to the Vercel project, on the free plan only the owner (reported, 12-INFRASTRUCTURE.md, chapter 4.2).
+- Vercel, team settings: switch off the use of your content for AI training (10-COMPLIANCE.md, chapter 9).
+- Switch on a second factor for GitHub, Vercel, Supabase, the mailbox and the domain company.
+- Give one trusted person a second access to each account.
+- Write down whether new versions stay under the MIT licence.","- Somebody who is not signed in sees ""not found"" at the repository address.
+- The switch for AI training at Vercel is off.
+- Every account has a second factor and a second owner.
+- The licence decision is written down.","12, 09, 10"
+"DR-003","Send the legal questions that decide about the product","Task","P0","Law and privacy","Days 1 to 7","2027-01-08","First real job by phone","Legal","legal blocker","Founder and lawyer","0","0","7","12","0","0","first letter of a lawyer, 1,000 to 2,500 euros plus VAT (Calculation: five hours at a reported 200 to 500 euros, up to 1,500 more if the three added questions take an hour each). Checking the draft texts costs extra, no price found","","LEG-01 BIZ-07 GRO-03","","Nobody has confirmed that a taxi may take a booked passenger on the way home from another district when the booking came through a board of colleagues. The whole product stands on this answer.
+
+Steps:
+- Questions L1 to L5 of 10-COMPLIANCE.md, section 22, to a lawyer. Name the case ""hotel in Limassol to Paphos"" (L1 b) in clear words.
+- Ask the airport operator H1 and H2, with the request to count taxis on two days between 18 and 31 January.
+- Three more questions in the same letter: may one person introduce drivers by phone, may the own travel agency give jobs to taxis, and what must the paper for a booked airport pick-up contain and how early must it exist?
+- Attach draft texts 1, 3, 6, 7 and 12 (appendix/LEGAL-TEXTS-DRAFT.md), the house rules for drivers and the two pages for companies (appendix/02-HOUSE-RULES.md). Checking them costs extra: ask for the price first, and ask who writes the Greek versions.
+- The same questions in writing to the Licensing Authority.
+- Talk to three Larnaca drivers before the start: they can be job givers too.","- The letter is sent by 8 January. Written answers to L1, L2, L3 and to matching by phone are on file before gate 1.
+- The allowed trips are written down as a list that the app can use.
+- No real job is exchanged before that, neither by phone nor in the app.","10, 02, 14"
+"DR-004","Save a copy of the database and install the first package of access rules","Task","P0","Safe and honest","Days 1 to 7","2027-01-10","App trial with known drivers","Database","security","Developer","3","6","0","0","180","360","none","","SEC-04 SEC-07 SEC-11 SEC-14 DB-15 DB-24","SEC-01 SEC-02 SEC-03 SEC-06 SEC-08 SEC-10 SEC-12 SEC-13 SEC-33 BE-03","The package is written, tested in a private copy and can be undone. It needs no new version of the app. The files and the exact points are in the private annex.
+
+Steps:
+- Save a copy of the database and check that the file is not empty.
+- Run the package in a local copy, then on production in a quiet hour.
+- Run the check of the annex and compare every answer.
+- Open the site as visitor, as the existing account and as administrator.
+
+Note: The database part is written, so most hours are checks.","- The access test gives the expected answer for a visitor, a new account, two drivers and an administrator.
+- All pages that worked before still work.","09, 08, private annex"
+"DR-005","Service addresses refuse by default","Task","P1","Safe and honest","Days 1 to 7","2027-01-10","App trial with known drivers","Server","security","Developer","2","4","0","0","120","240","none","","BE-23","","A forgotten setting must never do harm. An address whose setting is missing answers ""not available"".
+
+Steps:
+- One helper that stops when a setting is missing.
+- One more step is in the private annex.
+- One test per address with all settings empty.","- With all settings empty, every service address refuses.
+- The access test of the private annex passes for all roles.","07, 09, private annex"
+"DR-006","Check the keys of the database and replace old ones","Task","P1","Safe and honest","Days 1 to 7","2027-01-10","App trial with known drivers","Infrastructure","security devops","Developer","1","3","0","0","60","180","none","","OPS-21","","The provider removes the old kind of keys. If production still uses them, the site stops one day without a change on our side.
+
+Steps:
+- Look at the two values: new keys begin with sb_publishable_ and sb_secret_.
+- If they are old: create new ones, replace the values at the hosting provider, publish again, test, then switch the old ones off.","- Both values are of the new kind.
+- Sign-in on production works and the old keys are switched off.","12, section 7.2"
+"DR-007","Paid database and hosting plan, server region Dublin, spending limit","Task","P0","Solid ground","Days 1 to 7","2027-01-10","App trial with known drivers","Infrastructure","devops approval-needed","Developer","2","4","0.5","1","120","240","about 42 euros a month for both plans, see 12, section 14","","OPS-05 OPS-07 PERF-01","","The free database goes to sleep, the free hosting plan is for private use only, and today every page crosses the ocean two to eleven times.
+
+Steps:
+- Founder approves the monthly costs.
+- Upgrade both plans, set a spending limit and two alert addresses.
+- Set the region dub1 in vercel.json and measure one page before and after.","- The database plan has no pausing.
+- The answer header of a page behind the login names dub1.
+- A spending limit is set.","12, 11"
+"DR-008","Backup every night and one restore that worked","Task","P0","Solid ground","Days 1 to 7","2027-01-10","App trial with known drivers","Infrastructure","devops","Developer","5","9","0","0","300","540","own copy at another provider 0.07 to 4.39 euros a month, see 12, section 9.2","DR-007","OPS-06","","There is no backup today, and nobody has ever tried to bring the data back.
+
+Steps:
+- Daily backup of the paid plan.
+- Own encrypted copy of database and files every night at another provider.
+- Restore into an empty project with the prepared program (appendix/12-restore.sh). It holds real data, so delete this project the same day.
+- Write the date of the drill into the runbook.","- A restore into an empty project ends with ""All control numbers are the same"": tables, rows, access rules and table rights.
+- The next drill has a date.","12, section 9"
+"DR-009","Switch off every page that cannot work","Task","P0","Safe and honest","Days 1 to 7","2027-01-18","App trial with known drivers","App screens","remove","Developer","6","12","0","0","360","720","none","","UX-48 BE-14 UX-58 LEG-07 LEG-11 LEG-16 LEG-28 BE-26 OPS-15 PERF-04","","A driver who meets three dead pages does not come back. Some of these pages also show invented flight times, a numbered airport queue or wrong tax amounts.
+
+Steps:
+- One file with one switch per function.
+- Off means: not in any menu, and the address answers ""not found"".
+- Switch off: airport queue, demand map, tax page, flight page, hotel area and quote widget, company accounts, hand-off list, price offers.
+- Open the list of jobs after the login instead of the empty social wall.
+- Take Kyrenia out of the list of districts.
+
+Note: Hiding is much cheaper than repairing: BE-26, OPS-15 and LEG-11 alone would take 11 to 21 hours to build properly.","- An automatic walk through all menus reaches only pages that work.
+- The switched-off addresses answer ""not found"".
+- No invented flight time, no queue number and no tax amount is left.","04, 05, 10"
+"DR-010","Remove buttons, switches and forms without a function, and repair Sign Out","Bug","P1","Safe and honest","Days 1 to 7","2027-01-18","App trial with known drivers","App screens","bug remove","Developer","6","12","0","0","360","720","none","","UX-12 UX-38 QA-12 FE-19 BE-06","","Sign Out leads to an address that does not exist, and the driver stays signed in. Several buttons and switches do nothing.
+
+Steps:
+- Add the missing sign-out address.
+- Remove each button, switch and form whose function does not exist. It comes back together with its function.
+- Switch on the check of page addresses in the framework, so that a wrong link stops the build.
+
+Note: Sum of the findings 13 to 27 hours. Most of these buttons are removed here and come back with their function.","- A script taps every button on every page: it changes the screen, sends a request, or is not there.
+- After Sign Out the app asks for the login, also after pressing Back.
+- A wrong link breaks the build.","05, 06"
+"DR-011","One honest start page: registration closed, a number to call back, nothing untrue","Task","P0","Safe and honest","Days 1 to 7","2027-01-10","First real job by phone","App screens","legal copy growth","Developer","7","14","0","0","420","840","none","","LEG-10 LEG-08 SEC-25 GRO-06 GRO-10","BE-18 UX-53","The start page and the price page promise checks, functions and plans that do not exist. A driver who is interested today meets a sign-up that ends in an error.
+
+Steps:
+- Texts ""Moment 1"" of 14-GROWTH-STRATEGY.md, chapter 11.1: what is planned, two buttons, name, phone, district, language, and where the person heard of it. Below the form: who runs Dromos and the note of text 12 in appendix/LEGAL-TEXTS-DRAFT.md.
+- Close the registration. Take prices, commission rates and paid plans away.
+- Remove the sentence that asks for licence scans by e-mail.
+- Keep all pages behind the login and the hotel form out of search engines.
+- The badge follows the licence only, never a plan.","- A visitor can leave a number in under a minute and is called back by a person.
+- Every sentence on the public pages has a proof or is gone.
+- No new account can be created.
+- Private pages answer with ""noindex"".
+- A test plan does not change the badge.","14, 10, 02"
+"DR-012","Fix the operator, the owner of the code and the name","Task","P1","Law and privacy","Days 8 to 14","2027-01-17","First real job by phone","Legal","legal decision","Founder","0","0","5","10","0","0","about 2,000 euros only if a new company is needed (0 to 2,675, reported), ask for an offer","","LEG-17 LEG-22 FIN-08 FIN-09","","Without an operator there is no privacy notice, no contract and no invoice. The name was never checked in the trade mark registers.
+
+Steps:
+- Choose the legal form with the accountant.
+- Transfer the rights to code, name and design to the operator in writing.
+- Search DROMOS in the EU and Cyprus registers before anything is printed.
+- Ask the accountant three questions before the first bill of a developer: Do yearly platform reports apply (A1)? Can DROMOS run inside a company that you already have? Should it register for VAT from the start? If A1 is yes, DROMOS registers for the report before the first job by phone.
+- Ask an insurance broker questions I1 to I5 (10-COMPLIANCE.md, section 22) in the week of 11 January. Without the written yes no job by phone.","- Company data for the site is complete.
+- The transfer is signed.
+- The search report is on file.
+- The three answers of the accountant are on file before the first developer bill is paid.
+- The written answers of the insurance broker are there before gate 1.","10"
+"DR-013","One proven starting point for the database","Task","P0","Solid ground","Days 8 to 14","2027-01-17","App trial with known drivers","Database","devops","Developer","12","24","0","0","720","1440","none","DR-002 DR-004 DR-008","OPS-02","","The files in the repository cannot rebuild the production database. Every later change would be a guess.
+
+Steps:
+- Only when the repository is private (DR-002): take the present production structure as the new first file and move the old files to an archive folder.
+- Production already has the first package of access rules then (DR-004). Put it into the folder as the second file.
+- Prove 0 differences on an empty database.
+- Record both files as applied on production after the founder agrees.
+- One command starts a local copy with invented data.","- An empty database built from the repository shows 0 differences to production (406 objects and 98 rules before DR-004, other numbers after it).","12, 08"
+"DR-014","A place to try changes: test project and preview pages","Task","P1","Solid ground","Days 8 to 14","2027-01-17","App trial with known drivers","Infrastructure","devops","Developer","6","10","0","0","360","600","none, a free second project is enough, see 12, section 3.2","DR-013","OPS-04","","Today production is the only place where a change can be tried.
+
+Steps:
+- Second database project with invented data.
+- Preview pages use only this project.
+- Separate settings for each environment.","- A preview of a change opens with the test database and cannot reach production data.","12"
+"DR-015","Own domain, one address per purpose, and mails that arrive","Task","P0","Solid ground","Days 8 to 14","2027-01-17","App trial with known drivers","Infrastructure","devops approval-needed","Developer","5","10","0.5","1","300","600","mailbox about 6.80 to 8.10 euros a month, domain and mail sender see 12","DR-014","OPS-12 OPS-11","","Confirmation mails probably reach only the team. A driver who gets no mail cannot join.
+
+Steps:
+- Do point 7 of list 0 in 20-LAUNCH-CHECKLIST.md first.
+- One domain for site and mail, one setting instead of 13 places in the code.
+- Own mail sender with SPF, DKIM and DMARC records, texts in Greek and English.
+- Set the Site URL of the sign-in service to the real address.","- In the test project a new account with a Gmail, an Outlook and a Cypriot address gets the mail within one minute, not in the spam folder.
+- A test mail to each new address arrives.","12, section 11"
+"DR-016","One command that runs all tests","Task","P2","Solid ground","Days 8 to 14","2027-01-17","App trial with known drivers","Testing","qa","Developer","2","4","0","0","120","240","none","","QA-03","","There are 17 test files but no command, and 6 type errors inside them.
+
+Steps:
+- Add the command from 16-TESTING-PLAN.md, section 7.2.
+- Include the test files in the type check and correct the 6 errors.","- npm test runs all 17 files and fails when one check fails.
+- The type check includes the tests with 0 errors.","16"
+"DR-017","Bring all packages to safe versions","Task","P1","Solid ground","Days 8 to 14","2027-01-17","App trial with known drivers","Infrastructure","security devops","Developer","4","10","0","0","240","600","none","","OPS-13","","13 packages have known weaknesses, two of them are rated critical. Nothing was updated since April 2026.
+
+Steps:
+- Update next to 15.5.31 and the other packages in one tested change.
+- Never merge an automatic proposal for a new main version with a click: it is online a minute later. The four old proposals were closed on 25 December 2026.
+- Add a weekly update file.
+
+Note: Until the command for all tests exists, the 17 test files are started one by one (npx tsx and the name of the file).","- npm audit shows no critical and no high entry.
+- All 17 test files pass, and all pages of the walk-through open as before.","12, section 4"
+"DR-018","Small security release","Task","P1","Safe and honest","Days 8 to 14","2027-01-17","App trial with known drivers","Server","security","Developer","8","14","0","0","480","840","none","DR-017","SEC-17 SEC-18 SEC-21 SEC-39 SEC-42 SEC-43 FE-06","","Seven small gaps can be closed with one release. Most of the patch is written and tested. Details are in the private annex.
+
+Steps:
+- Protective headers for all pages.
+- Stricter checks of the session (steps in the private annex). Look up the kind of login keys first: with the new kind no page has to ask the login service again (PERF-06).
+- Stricter checks of a few inputs.
+- Correct the renewal of the login cookie and set Secure.
+- Change one setting (private annex).","- A header scan of five pages shows all headers.
+- The tests of the annex pass for all roles.
+- The four pages after the first need no new login renewal.","09, 06, private annex"
+"DR-019","Keep keys out of the code and private files out of the repository","Task","P2","Safe and honest","Days 8 to 14","2027-01-17","Nothing waits for it","Infrastructure","security","Developer","3","6","0","0","180","360","none","DR-002","OPS-18 SEC-34 FE-23","","No key was found in the history, but nothing prevents a mistake tomorrow. Local helper files and a picture file that does not belong to the product lie in the public repository.
+
+Steps:
+- Remove the local files and the picture, and extend .gitignore.
+- Switch on secret scanning and push protection where the plan allows it. In a private repository use a free program such as gitleaks in the checks (12-INFRASTRUCTURE.md, chapter 4).
+- List every key with owner and date, and change one as a rehearsal.","- A test change with a dummy key is stopped by GitHub or by the check.
+- The list of keys exists and one key was changed successfully.","12, 09"
+"DR-020","Measure the unknown numbers: diaries, counts, talks, own contracts","Task","P0","Market test","Days 15 to 30","2027-02-01","First real job by phone","Business","research","Founder","0","0","60","80","0","0","about 800 euros for thanks and helpers (Assumption)","","MKT-11 MKT-09 BIZ-06 GRO-01 GRO-02 FIN-10","","How often drivers go home empty, how many free cars stand at Larnaca Airport and how many jobs companies would give is not known. In March an average taxi from Paphos or Limassol is there less than once a week.
+
+Steps:
+- Tests 1 to 4 of 14-GROWTH-STRATEGY.md, chapter 7: 20 diaries for 14 days, 36 hours of counting, 10 talks with companies, 30 drivers with one real example.
+- First question to every driver: how often were you at Larnaca Airport in the last 14 days? Four times or more, with a base in Paphos or Limassol: join now.
+- Read the contracts of the own travel agency and count its arrivals of last January, March and August.
+- Run the calculation again with the measured numbers and correct the targets.
+- Write down your own hours of each week in four groups: job givers, drivers and papers, phone matching, building.","- 20 diaries, the counts and 10 company talks are written down by 1 February.
+- The number of free cars a day at Larnaca Airport is known, not guessed.
+- It is written down whether the own contracts allow passing jobs on.
+- The targets of each month use the season and the measured numbers.
+- Your hours of the first month are written down.","14, 02, 03"
+"DR-021","Win five job givers and sign the two pages","Task","P0","Market test","Days 15 to 30","2027-02-02","First real job by phone","Business","sales","Founder and lawyer","0","0","27","43","0","0","two-page agreement 200 to 1,000 euros (Reported, seen once)","DR-003","CMP-12 BIZ-05 GRO-09","","Jobs are the bottleneck next to free cars. Signed job givers are also the only thing that is hard to copy.
+
+Steps:
+- Visit 10 to 15 companies and agencies with many arrivals for Limassol and Paphos. First question: how many last week, and in one week of last August?
+- Two-page agreement: payment day (also when the customer has not paid yet), unpaid amounts, cancellation, ""my contracts allow me to pass jobs on"", customer protection, and permission to keep the wording of booking messages without names and numbers for a test.
+- Write down how the own agency is kept away from the jobs of other companies. A person from outside the agency keeps the list. Name this person and a deputy before the first talk.
+- Inform one drivers' association in writing and talk to its committee in Larnaca.","- The lawyer has checked both pages.
+- Five job givers have signed and count together five jobs a day that they would really give.
+- One association is informed.","02, 14"
+"DR-022","Read the prepared repair and settle its rules","Task","P0","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","Database","core","Developer","5","8","1","2","300","480","none","DR-014 DR-001","","","The core path was repaired in a throw-away copy: one main and two smaller database files, 29 app files, 51 of 51 browser checks with the complete set. Every line decides who may see or do something, so a person must read it.
+
+Steps:
+- Founder decides the nine rules listed in IMPLEMENTATION-PLAN.md.
+- Developer reads the database files and the 29 files, and notes questions.","- Each rule has a yes or a change.
+- The review notes are stored with the change.","IMPLEMENTATION-PLAN"
+"DR-023","Bring the repair into the test project in five small parts","Bug","P0","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","App screens","core bug","Developer","8","12","0","0","480","720","none","DR-022","BE-01 BE-02 BE-03 BE-08 UX-03 UX-15 UX-16 SEC-01 SEC-03 FIX-05 FIX-07","BE-05 BE-21 BE-32 FE-04 UX-02 SEC-06 SEC-10 QA-18 BE-09","Today nobody can see a job, take it or be approved. After this package the whole way works: register, approval, post, accept, talk, start, finish, cancel.
+
+Steps:
+- 1. The one prepared database file of the private annex (all parts, everything or nothing) and the app changes as one set. Never single files, never one part alone.
+- 2. Job page and list.
+- 3. Registration and photos. For strangers the registration stays closed (DR-011). Decide how an invited driver gets in. Proposal: the founder opens it in the settings of the sign-in service during the meeting with the driver, and closes it afterwards.
+- 4. Office and messages.
+- 5. Posting.
+
+Note: The prepared change replaces the single estimates of the findings (44 to 81 hours).","- Two test drivers go the whole way on two phones.
+- 50 taps at the same moment give exactly one winner.
+- After a tap the new state is on the screen within one second.
+- The access test passes for all roles, and the whole path runs in a browser on the same database.","07, IMPLEMENTATION-PLAN, private annex"
+"DR-024","Turn the trial checks into lasting tests","Task","P0","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","Testing","qa core","Developer","8","14","0","0","480","840","none","DR-023 DR-016","","QA-01","Without tests the next change breaks the core path again, and nobody notices.
+
+Steps:
+- Browser journey: register, approve, post, accept, talk, finish, cancel.
+- Race test: 40 people accept at once.
+- Access test for all roles.","- All three run with one command against the local copy and fail on the present code.","16"
+"DR-025","Try the core path with real mail, real photos, live updates and two phones","Task","P2","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","Testing","qa core","Developer","6","12","1","2","360","720","two used phones about 400 euros, only when nobody can lend one (Assumption)","DR-023 DR-015","SEC-37","","File storage, live updates and real mail could not be tested in this audit.
+
+Steps:
+- Walk the whole way with two real phones on the test project.
+- Test with two accounts that live updates show nobody a job, message or notice of somebody else.
+
+Note: The finding itself takes 2 to 4 hours. The rest is the test on two real phones.","- The whole way works on one iPhone and one Android phone.
+- A second account receives no event that is not its own.","16, 09"
+"DR-026","Office: see a job, close it, withdraw an approval","Task","P0","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","App screens","admin core","Developer","5","10","0","0","300","600","none","DR-023","","BE-17 SEC-38 BE-05","In the trial the founder is the support desk. The office page ""Rides"" reads an old table and stays empty.
+
+Steps:
+- List of open and agreed jobs with both drivers.
+- Close a job with a reason.
+- Withdraw an approval with a reason.","- The founder finds a job, closes it with a reason and withdraws an approval without a developer.
+- Both drivers are told.","07, IMPLEMENTATION-PLAN"
+"DR-027","No price limits, no suggested price, and the question ""Who pays whom?""","Task","P0","Law and privacy","Days 15 to 30","2027-02-02","App trial with known drivers","App screens","legal core","Developer","9","17","0","0","540","1020","none","DR-023","LEG-02 LEG-14 LEG-03","LEG-12 BE-16","The app refuses the official airport fare, calls its own limit a law that nobody found, and tells every driver that the money goes to the wrong person.
+
+Steps:
+- Delete floor, ceiling and suggestion from code, database and texts. The table regulated_meter_rates stays for now: the health address and the weekly figures read it.
+- One required question: who pays whom, and when?
+- One required tick: my customer knows and agrees that another licensed driver comes.","- A job with the official fare can be saved.
+- No screen contains ""legal cap"" or ""2006"".
+- No job can be published without an answer to ""who pays whom"" and without the tick.","10, 02"
+"DR-028","Company page, privacy notice and terms, accepted at registration","Task","P0","Law and privacy","Days 15 to 30","2027-02-02","App trial with known drivers","Legal","legal privacy","Developer","12","21","3","5","720","1260","second letter to the lawyer 2,000 to 5,000 euros plus VAT (Calculation). Privacy notice and terms 200 to 1,000 euros each (Reported, seen once)","DR-012 DR-003","LEG-06 LEG-24 SEC-27","","Nobody accepts anything today, and no page says who is behind the product.
+
+Steps:
+- Second letter to the lawyer (L6 to L15 and L18), with L7, L8 and L18 first: in the full order right after the yes to the first, in the small order after gate 3. The texts go online only after these three answers, also when that is later than planned.
+- Three pages from the texts of 10-COMPLIANCE.md, section 10, in Greek and English: company, privacy notice and terms. Also the page for passengers (draft text 2), to which the message to the customer links.
+- Store the acceptance with version and date.
+- House rules of 02-BUSINESS-MODEL.md, chapter 6, after the lawyer has read them.
+- Draw initials inside the app instead of loading pictures from another company.","- All pages link to the three texts.
+- Every account has a stored acceptance.
+- The browser contacts no outside host on the driver pages except the file storage.","10, 02"
+"DR-029","Licence photos: private place, short links, deletion","Task","P1","Law and privacy","Days 15 to 30","2027-02-02","App trial with known drivers","Database","privacy security","Developer","5","10","0","0","300","600","none","DR-023","SEC-15 SEC-16","","Real licence photos must not be collected before their storage is right.
+
+Steps:
+- Private storage with own folders.
+- Links for the office that work for one hour.
+- Deletion 7 days after the decision, at the latest 30 days after the upload.","- A test licence is uploaded, checked and deleted.
+- The link stops working after one hour.
+- The file test with two drivers and an administrator gives the expected answers.","09, 10"
+"DR-030","Small corrections before the first driver comes","Bug","P1","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","App screens","bug ux","Developer","4","9","0","0","240","540","none","","UX-18 UX-32 UX-26","","The phone field refuses the number in its own example, the list is wider than the phone, and nobody finds help.
+
+Steps:
+- Phone number with a fixed +357 and a number keypad.
+- List and bottom bar fit on 320 to 430 pixels.
+- One entry ""Help"" with telephone, WhatsApp and hours.","- All seven tested spellings of one phone number are stored in one form: +357 and eight digits.
+- No page scrolls sideways.
+- Help is reachable in two taps from every page.","05"
+"DR-031","Somebody is told when something breaks, and failure pages repair themselves","Task","P1","Solid ground","Days 15 to 30","2027-02-02","App trial with known drivers","Infrastructure","devops approval-needed","Developer","10","18","0","0","600","1080","free plans are enough at the start, see 12","","OPS-10 FE-07 UX-51","","Today nobody hears about a fault. When one file is lost on the way, the whole page is replaced and ""Try Again"" cannot repair it.
+
+Steps:
+- Health address and uptime check.
+- Error reports with storage in the EU and without personal data.
+- Five alerts to phone and e-mail.
+- Reload the page once by itself when a file is missing, plain text on all failure pages.","- A test error arrives as an alert within five minutes.
+- A stopped database is reported within ten minutes.
+- A page repairs itself after one lost file.","12, 06"
+"DR-032","Bring the framework to its next main version (Next.js 16)","Task","P1","Solid ground","Days 15 to 30","2027-02-02","App trial with known drivers","App screens","devops","Developer","6","14","0","0","360","840","none","DR-017 DR-024","FE-09 FE-25","","The installed main version gets security updates only until 31 January 2027.
+
+Steps:
+- A separate change with the official helper program, no new functions in it.
+- Version 16.2 or newer, because it contains the correction for pages that are drawn twice.
+- Walk through all pages on the test copy.
+
+Note: Best before 31 January 2027. If this date cannot be held: mid February at the latest when drivers use the app. In the small order it is the first work after gate 3, before any driver gets access. If a serious security message for version 15 appears earlier, do it at once.","- Production runs on version 16.2 or newer.
+- All journeys pass on the test copy.
+- 250 page views in one tab without a page drawn twice.","06, 12"
+"DR-033","Rehearse the release and the way back, then go live","Task","P1","One complete job","Days 15 to 30","2027-02-02","App trial with known drivers","Infrastructure","core devops","Developer","3","5","1","1","180","300","none","DR-025 DR-026 DR-027 DR-028 DR-029 DR-030 DR-031 DR-008","FIX-04","","Database and app must go live together and in the right order. With only one half live, up to seven pages stop working.
+
+Steps:
+- Rehearse in the test project, including the way back.
+- Run the pre-check on production. The answers must be as written in the private annex.
+- Database first, app directly after it.
+- Walk through with two test accounts and remove them.
+
+Note: The finding itself takes 1 to 2 hours. The rest is the rehearsal and the walk through production. The due date is for the rehearsal. The go-live comes in mid February at the earliest, because three answers of the lawyer (L7, L8, L18) come about two weeks after gate 1.","- Less than five minutes between both halves.
+- Every page opens without an error afterwards.
+- The way back was practised once and stands in the runbook.","IMPLEMENTATION-PLAN, 12"
+"DR-034","Gate 1, 2 February: may the phone trial start?","Task","P0","Market test","Days 15 to 30","2027-02-02","First real job by phone","Business","decision gate","Founder","0","0","1","1","0","0","none","DR-001 DR-003 DR-011 DR-012 DR-020 DR-021","","","The first real test needs a telephone, a list and a legal answer. It does not need the app.
+
+Steps:
+- Check the list ""Before the first real job"" in 20-LAUNCH-CHECKLIST.md. Decide before noon: the jobs for 3 February come until 14:00.","- Lawyer says yes in writing to L1, at least to the way home from an airport (L1 a), to L2, L3 and to matching by phone. The paper for a booked airport pick-up is ready.
+- The broker says yes in writing that a passed-on trip is covered. The accountant has answered about the yearly tax report.
+- Five companies signed, five jobs a day counted. With three or four jobs a day: start with ten drivers and look for more companies. With fewer: do not start, count again in April.
+- Ten airport drivers with checked papers, with their base in Paphos or Limassol, from both towns. With fewer: start on the day the tenth is checked.
+- The count showed at least 30 taxis a day, and the diaries on average at least one empty way home over 50 km a week per airport driver.","20, 14"
+"DR-035","Phone trial: 10 drivers, 3 to 5 companies, 30 days","Task","P0","Market test","Days 31 to 60","2027-03-04","App open for all members","Business","market","Founder","0","0","60","75","0","0","0 to 660 euros a month for the person who keeps the list, two hours a day (Assumption)","DR-034","GRO-04","","Real jobs with a telephone and a list show what no interview shows, and they cost almost nothing.
+
+Steps:
+- See the papers of each driver in person.
+- The list and the calls are done by a person from outside your travel agency, every day of the week (about 60 of these hours). A deputy is named.
+- Fixed routine: jobs until 14:00, one message for each base area at 19:00 with fare and amount, ""taken"" or ""not taken"" to every company at 20:00, a call after every job.
+- Start with the six hours in which many passengers land and many taxis from Paphos and Limassol bring somebody. Invite the drivers of these hours first. If cars and jobs both fall into them, five cars and five jobs fill about 35 instead of 19 percent. If only the jobs do, it gets worse (calculation).
+- Write every match down: route, time, amount, what went wrong.
+- Ask the companies to send bookings as messages. Keep the wording with permission, after names, phone numbers and plates were replaced by hand. The goal is 120 messages for the test in 15-AI-AUTOMATION.md, chapter 7.
+- When the repaired app is live (see the package ""go live""), 5 to 10 of these drivers enter their jobs there too.
+- Check on 17 February: three jobs a day from three companies, three filled returns, no customer left standing. Too few jobs or returns: change the type of company and keep the ten drivers. A customer left standing: stop for one day, find the reason, tell the company, and go on only with a rule against it.","- 6 filled returns by 4 March. At most two of the same two people in a week count.
+- At least three companies gave a second job without being called.
+- No customer was left standing.
+- 8 of 10 drivers want to go on.","14, 02"
+"DR-036","Look after the trial and remove the replaced files","Bug","P1","One complete job","Days 31 to 60","2027-03-04","Commercial launch","App screens","bug core","Developer","8","15","0","0","480","900","none","DR-033","","","The first real drivers will find faults that no test found.
+
+Steps:
+- Correct what the drivers report, smallest change first.
+- Remove the files that the repair replaced.","- Each reported fault has an answer within two days.
+- No replaced file is left.","IMPLEMENTATION-PLAN"
+"DR-037","Share a job into the group, and come back to it after the login","Task","P1","Reach the driver","Days 31 to 60","2027-03-04","Commercial launch","App screens","growth","Developer","6","12","0","0","360","720","none","DR-018 DR-033","CMP-10 FE-20","","The groups will stay. A link that shows ""still free"" or ""taken"" brings them to Dromos.
+
+Steps:
+- Public page of a job without names, amounts, numbers, hotels and flights.
+- Count how often each link was opened, one number per job, no person.
+- After the login the driver lands on the page they wanted.","- The link opens without a login and shows the live state.
+- A job link opened while signed out shows the job after signing in.","03, 06, 14"
+"DR-038","Search basics: one address, own titles, languages, real site map","Task","P2","Reach the driver","Days 31 to 60","2027-03-04","Nothing waits for it","App screens","seo growth","Developer","4","8","0","0","240","480","none","DR-015 DR-011","GRO-05","","One title and one English description stand on all pages, and the old test address is written into the code.
+
+Steps:
+- One setting for the address, a canonical link, title and description per page and language.
+- Page for companies at /give-jobs, in the form of the start page. The text is ready (appendix/14-WEBSITE-TEXTS.md, chapter 5).
+- Site map with public pages only and real dates.
+- Connect Google Search Console after the own domain works.","- Each public page has its own title and description in each language.
+- The site map contains no login page.
+- Search Console shows no error.","14, chapter 13"
+"DR-039","No release without checks","Task","P1","Solid ground","Days 31 to 60","2027-03-04","App open for all members","Infrastructure","devops qa","Developer","12","21","0","0","720","1260","none","DR-016 DR-014","OPS-01 OPS-03 OPS-16","","Every change of the main branch is online about one minute later, tested or not.
+
+Steps:
+- Workflow from 12-INFRASTRUCTURE.md, section 4.3: types, tests, style, build, query check.
+- Protect the main branch and switch off automatic publishing.
+- Release with one button after green checks.
+- One file that checks all settings at the start.","- A change with a failing test cannot be released.
+- A release names the person and the change.
+- The build stops with the name of a missing setting.","12, section 4"
+"DR-040","Documents that tell the truth","Task","P1","Safe and honest","Days 31 to 60","2027-03-04","Commercial launch","Business","docs","Developer and founder","6","12","2","4","360","720","none","DR-013","OPS-14 BIZ-03 FIN-01","","README, runbook, security policy and business documents contain wrong statements and describe other businesses.
+
+Steps:
+- Correct them together with the matching change, using the correction lists of 03 (part 3 of its appendix) and 10.
+- Mark old business documents ""old, not valid"" on the first line, docs/unit-economics.md first: its profit leaves out VAT, help, bookkeeping and the care of the app.","- Every step of the README works on a fresh computer.
+- One valid business page exists.
+- The security page names a real contact address.","12, 02, 03, 10"
+"DR-041","Four documents for data protection","Task","P1","Law and privacy","Days 31 to 60","2027-03-04","App open for all members","Legal","privacy legal","Founder and lawyer","0","0","8","16","0","0","none","DR-028","LEG-19","","The law asks for contracts with service companies. In our reading it also asks for a record of processing and an impact assessment (L9). The plan for incidents is our advice: a data breach must be reported within 72 hours.
+
+Steps:
+- Before the first known driver uses the app (mid February): record of processing, impact assessment and incident plan with one page each, from the tables of 10-COMPLIANCE.md, section 9, and a folder with the signed data contracts of the database, hosting and mail provider.
+- By 4 March: complete all four and approve them.","- The short versions exist before a driver signs in.
+- Four documents exist, dated and approved, on 4 March.","10, 09"
+"DR-042","Gate 3, 4 March: order the app for all members, wait or stop","Task","P0","Market test","Days 31 to 60","2027-03-04","App open for all members","Business","decision gate","Founder","0","0","1","2","0","0","none","DR-035","FIN-07","","The next step is the largest bill of the whole plan. It is ordered only when people have shown with deeds that they need it.
+
+Steps:
+- Compare with the numbers below.
+- Decide who builds: one developer, two developers, or the founder with an assistant and a weekly check by an experienced developer.
+- Write down the sum that may be spent until the next gate. No order goes beyond it.","- Go: 6 filled returns, 5 active companies, 25 checked drivers, 15 of them airport drivers.
+- 3 to 5 filled returns, or 6 with too few companies or drivers: two more weeks without an order, then decide.
+- Other companies than your own agency give fewer than 3 jobs a day: do not order.
+- Fewer than 3 filled returns: no more development. Two weeks of talks, then plan B or stop.","14, 18"
+"DR-043","Grow from 25 to 50 members, still matched by phone","Task","P0","Market test","Days 61 to 90","2027-04-03","App open for all members","Business","market growth","Founder","0","0","90","110","0","0","200 to 300 euros for visits, 0 to 660 for the person from outside the agency who keeps the list (Assumption)","DR-042","","","Free cars at the airport are missing first. So count trips, not members.
+
+Steps:
+- Invite airport drivers first, with two respected drivers as ambassadors and one fixed checking day a week.
+- Share link in three groups with permission, a referral gift for members.
+- Stop recruiting when fewer than 20 percent of the free cars get a job.
+- Weekly numbers every Monday.","- 50 checked members on 3 April, half of them airport drivers.
+- No job without a valid paper check.","14"
+"DR-044","Gate 4, 3 April: the stop rule","Task","P0","Market test","Days 61 to 90","2027-04-03","App open for all members","Business","decision gate","Founder","0","0","1","2","0","0","none","DR-043","","","A rule written before the start protects against hoping.
+
+Steps:
+- One page: numbers, what we learned, what we stop.","- Go: 6 jobs a day, 25 percent filled, 10 filled returns a week, 10 drivers with two or more in 30 days, own agency at most one third of the jobs. At most two filled returns of the same two people in a week count.
+- If three of the five are less than half reached: stop building and talk to drivers again.
+- A result in between: order nothing new, finish only the running package, stay on the phone for four more weeks and measure again.","14, 13"
+"DR-045","New listing model with protected data","Task","P0","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","Database","core security","Developer","20","36","0","0","1200","2160","none","DR-042 DR-014","SEC-02 SEC-06 SEC-10 DB-02 DB-09 DB-16 DB-25 QA-16 GRO-08","","The trial version is only for people the founder knows. The new model keeps passenger data apart, writes a history that nobody can change, refuses overlapping jobs and knows all five situations.
+
+Steps:
+- Install the prepared file of the private annex (everything or nothing), in the test project first. One file is for a database with the repair, another for a database without it. The wrong one stops and changes nothing.
+- Read every rule, as with the repair.
+- Run the 346 test steps and the access test.
+- Move the few trial rows by the tested steps.
+- Write the small functions that are still missing: publish a listing together with the passenger data in one step, take it back, keep it open, and show one shared job without amounts and names (07-BACKEND-AUDIT.md, chapter 8.12, and appendix/07-endpoints.md, list 11). Without them no form can store a listing.
+- Check that three fields work: the answer of the driver ""Was this on your way home anyway?"", the time at which the job giver confirms the trip, and the mark for test accounts. They are in the files already.
+- One fixed page that answers every address during the switch (""We are back at 14:30"").
+
+Note: The database files exist and were tested. Hours are for reading, installing, moving data, the small functions and repeating the tests.","- All 346 steps in the database and 30 of 30 checks through the data interface pass.
+- Passenger data is visible only to the job giver, and to the driver of the job until 24 hours after the trip.
+- A second job at the same time is refused. The warning about too little driving time between two jobs comes with DR-055.
+- A finished test job shows both facts, so filled returns can be counted from the first day.","08, 07, private annex"
+"DR-046","Types from the database, checked inputs, no double listing","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","Server","core","Developer","14","24","0","0","840","1440","none","DR-045","BE-21 BE-15","","38 of 219 database calls in the code cannot work, and the server stores impossible and doubled listings.
+
+Steps:
+- Generate the types from the database, so that a wrong name stops the build.
+- One checked description per input.
+- A request number per form, so that a repeated tap changes nothing.","- The query check reports 0 faults and runs before every release.
+- All 19 inputs of the test list get the right answer.
+- Sending the same form five times stores one listing.","07"
+"DR-047","One list of places in Greek, English and Russian","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","Database","core","Developer","6","12","0","0","360","720","none","DR-045","BE-16","","Places are free text. ""Λάρνακα"", ""LCA"" and ""Larnaka"" find nothing. Search, base area, official fares and matching all need fixed places.
+
+Steps:
+- About 60 places with id, three names, district, airport code and map position. The table is prepared (appendix/08-places.sql), the list itself must be collected and checked on a map by somebody who knows the island.
+- One table with road distance and driving time between these places, filled once. No file contains it yet. The length of a trip, a must field of every listing, and the matching need it.
+- Search accepts Greek, Latin and Russian spelling.
+- Unknown places ask for the district.
+
+Note: The price limit part is in the package ""No price limits"".","- Every place gives a district in all languages.
+- A listing without a district cannot be published.","07, 08"
+"DR-048","Listings, reservations and offers end by themselves","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","Database","core devops","Developer","6","12","0","0","360","720","none","DR-045 DR-031","BE-09","","A list with dead jobs loses its readers in the first week.
+
+Steps:
+- Four timers inside the database (appendix/12-timers.sql), each writes a line. The fifth, the deletion by age, stays off until the lawyer has confirmed the periods.
+- An alarm when a timer is silent for longer than its own limit (five minutes for the listings).","- A listing leaves the list within one minute after its time.
+- The dashboard shows the last run of each timer.","07, 12"
+"DR-049","Shared building blocks in the new look, for day and night","Task","P1","Look, words, languages","Days 61 to 90","2027-04-03","App open for all members","Design","ux design","Developer","30","50","0","0","1800","3000","none","","UX-46 UX-29 UX-30 UX-28 UX-31 UX-35","","The blue main button exists in 36 versions. A third of the text and of the touch targets is too small for a driver.
+
+Steps:
+- About 12 parts first: button, field, chip, step counter, card, status, panel, banner, empty and failed state, header, bar, message.
+- Colours, sizes and themes from 05-UI-UX-AUDIT.md, chapter 5.
+- All new screens use only these parts. Old screens are replaced, not repainted.
+
+Note: Sum of the findings 59 to 104 hours. Building the parts once replaces the work on each old screen.","- No text under 14 pixels, no touch target under 48 pixels, no contrast failure in both themes on the new screens.
+- Changing the main colour takes one line.
+- Movement stops when the phone asks for it.
+- The automatic accessibility check finds 0 serious and 0 critical faults on the new screens (test B10 of 16-TESTING-PLAN.md).","05, assets"
+"DR-050","Logo files, phone icons and share picture","Task","P2","Look, words, languages","Days 61 to 90","2027-04-03","App open for all members","Design","design","Designer or developer","8","16","0","0","480","960","designer about 400 euros (200 to 800, Assumption)","DR-012 DR-001","UX-44","","The app has no logo and no icon. Without an icon it cannot be installed on a phone.
+
+Steps:
+- Clean drawing of the mark (two test files are in the assets folder).
+- Icons 192, 512, maskable and Apple 180, share picture 1200 by 630.
+
+Note: Finding 16 to 30 hours. Less, because the mark is drawn and tested at 16 to 96 pixels.","- The icon is readable at 16 and 48 pixels.
+- A shared link shows name, sentence and picture.","05, chapter 5.4"
+"DR-051","Greek and English, in the words of the drivers","Task","P1","Look, words, languages","Days 61 to 90","2027-04-03","App open for all members","App screens","i18n ux","Developer","26","44","0","0","1560","2640","reading of all texts by two native speakers about 500 euros for Greek and Russian together (200 to 900, Assumption)","","FE-15 UX-42","FE-14","1,245 texts are written directly into 96 files, only in English, with words that no Cyprus driver uses.
+
+Steps:
+- One text file per language, language from the profile and a cookie.
+- Word list of 05-UI-UX-AUDIT.md, chapter 10.4.
+- New screens, registration and alerts first.
+- Two drivers read the Greek texts before release.
+
+Note: The language layer for all screens is FE-14 (30 to 50 hours). This package does the screens that stay and the word list, the package ""Russian"" does the rest.","- A script finds no visible text outside the language files on the screens that stay.
+- 4 of 5 drivers explain the 12 most important buttons correctly.
+- Switching the language changes the whole screen.","05, 06"
+"DR-052","Form ""I have a job to give""","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","App screens","core ux","Developer","34","58","0","0","2040","3480","none","DR-045 DR-049 DR-047 DR-048","UX-08 LEG-12 MKT-02 MKT-07 BIZ-02","BE-11","Only 4 of the 13 necessary facts have their own field today. One price stands for two different amounts.
+
+Steps:
+- 13 facts with at most one typed field besides the flight number. Stored by the publish function of DR-045.
+- Two amounts: fare of the passenger, amount between the two professionals, each with who pays and when.
+- Official fare as information with date and source.
+- Customer has agreed, ready message for the customer, meeting point of the airport, voucher list.
+- ""I need an answer by"": then the job giver is asked whether to keep the job open or take it back.","- All 13 facts can be entered, and the job page shows each of them.
+- A trip at 21:00 uses the night fare.
+- 09:00 typed on a phone that is set to London time is stored as 09:00 in Cyprus (tests B8 and T1).
+- At the answer time the app asks the job giver: keep it open or take it back? The timer comes from DR-048, the alert on the phone follows with DR-061.
+- 24 hours after a trip the driver no longer sees the phone number of the passenger. After 30 days it is deleted.","05, 07, 10"
+"DR-053","Form ""I'm going back empty"" and the screen ""Published""","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","App screens","core ux","Developer","10","16","0","0","600","960","none","DR-045 DR-049 DR-047","UX-06","","The present form opens on the wrong tab, hides its error above the screen and never says ""done"".
+
+Steps:
+- Place, time, destination. Seats and suitcases come from the car. No price.
+- Messages next to the field.
+- ""Published"" with Change, Cancel and Send to group.
+- Drafts are kept for 24 hours.","- A first free taxi is published in under 45 seconds by 4 of 5 test drivers.
+- The seats equal the registered car.
+- After publishing the closing time is shown.","05"
+"DR-054","Two lists: jobs and free taxis","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","App screens","core performance","Developer","16","30","0","0","960","1800","none","DR-045 DR-049 DR-052 DR-053","BE-11 PERF-03 PERF-05","","One list mixes ""I have an empty car"" with ""I have a passenger"". Nobody sees in three seconds whether a line means work or cost.
+
+Steps:
+- Two lists with own cards, first 30 from the server.
+- Every job says in two sentences what the passenger pays to whom, and what the two settle.
+- ""3 new jobs"" on tap instead of loading everything again.
+
+Note: BE-11 (40 to 70 hours) is spread over the model, both forms and the lists.","- Each of the five situations can be published and appears on the right list.
+- The filter for one day shows exactly the jobs of that day in Cyprus, also the one at 00:30 (test B4).
+- Slow 4G: first job within 2 seconds with 10 and with 1,000 open jobs.
+- Ten changes within a minute cause at most two requests per phone.","07, 11"
+"DR-055","Job page with one clear ""Yes, I take it""","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","App screens","core ux","Developer","8","14","0","0","480","840","none","DR-054","UX-04","QA-16","Important steps happen on one tap today, without showing the terms.
+
+Steps:
+- One panel repeats route, time, people, bags, needs, who pays whom and the free cancellation time.
+- ""Yes, I take it"", and clearly apart ""No"".
+- Cancel asks for one of four reasons.
+- Compare the end of one job and the start of the next with the driving time between the two places. This check is not written yet.","- Nothing binding happens on the first tap.
+- When less than the driving time lies between two jobs of the driver, the panel warns and asks for a second yes.
+- The panel always shows the seven facts.
+- Yes and No are at least 16 pixels apart.","05"
+"DR-056","""My trips"" with the active trip","Task","P0","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","App screens","core ux","Developer","28","46","0","0","1680","2760","none","DR-055","UX-02 QA-18","","An agreed job disappears from the screen today. Nobody can finish it, cancel it properly or say that the other side did not come.
+
+Steps:
+- Tabs Now, Coming, Past. Card with route, time, price, who pays, Call, Message, Directions.
+- One big button for the next step.
+- Cancel with a reason: the other side is told, the job goes back to the list when there is time.
+- First version: list, call, cancel with a reason, finished.
+- Another time, place or amount after the agreement needs a request that the other side accepts. It is not written yet (07-BACKEND-AUDIT.md, chapter 8.12). Build it here, or show ""Call your colleague"" until it exists.
+
+Note: Sum of the findings 34 to 56 hours.","- Both drivers find an agreed job within two taps from any screen.
+- After each step the other side sees the new state within 5 seconds.
+- Every cancellation has who, when and why.","05, 07"
+"DR-057","Every failure says what happened and what to do","Task","P1","Jobs and free taxis","Days 61 to 90","2027-04-03","App open for all members","App screens","quality","Developer","10","18","0","0","600","1080","none","DR-049","FE-03 SEC-26","","23 of 39 writes and 72 of 73 reads never look at the result. The app says ""done"" although nothing was stored.
+
+Steps:
+- One helper for reading and one for writing with a known reason.
+- A sentence in the language of the driver and ""Try again"".
+- Details only in the error report.","- With a server that refuses everything, every button and page that stays shows a sentence.
+- The counting script reports 0 unchecked writes.
+- No technical text reaches the screen.","06"
+"DR-058","Papers, base area, and one question: may this driver work now?","Task","P0","Papers and trust","Months 4 to 6","2027-07-03","App open for all members","Database","legal trust","Developer","24","42","0","0","1440","2520","none","DR-045 DR-048 DR-003","LEG-05 BE-05 UX-23","","""Only licensed drivers"" is the reason to use Dromos and not a group chat. Today no paper has an end date, and the base area of a taxi is unknown.
+
+Steps:
+- Fields for taxi class (urban, rural, intercity), base area, licence, road use licence, insurance and their end dates. Fill the list of required papers first, it is empty after the installation (08-DATABASE-AUDIT.md, chapter 15.2).
+- One function answers for every step of a job: licence, papers, suspension, base area, car.
+- Reminders 30, 14 and 3 days before the end, automatic stop at the end.
+- Number plates accept every usual spelling.
+
+Note: Sum of the findings 27 to 49 hours.","- An expired paper takes all listings of the car offline the same day.
+- Drivers without valid papers get a clear reason at every step.
+- An early renewal does not block a driver.
+- No alert and no list offers a trip that the base area rule forbids.","10, 07, 09"
+"DR-059","Approval screen with photos, ticks and history","Task","P1","Papers and trust","Months 4 to 6","2027-07-03","App open for all members","App screens","admin trust","Developer","18","32","0","0","1080","1920","none","DR-058 DR-029","UX-55 SEC-30","","The present screen approves without photos on one tap and keeps no history.
+
+Steps:
+- Large photos, typed data next to them, one tick per paper.
+- Reasons as buttons.
+- A record of every decision that nobody can change.
+- Two roles: support and owner.","- An application without photos cannot be approved.
+- A complete application is decided in under two minutes on a phone.
+- Every decision shows who, when and why.","05, 09"
+"DR-060","Installable app for iPhone and Android","Task","P1","Reach the driver","Months 4 to 6","2027-07-03","App open for all members","App screens","mobile","Developer","20","34","0","0","1200","2040","none","DR-050 DR-015","FE-05 FE-16","","On an iPhone alerts work only when the app is on the Home Screen.
+
+Steps:
+- Icons, complete manifest and the page ""Put Dromos on your phone"".
+- Service worker that keeps the app frame and the last list.
+- Ask for permission after a tap, store the subscription, send a test alert.
+- Safe areas, real screen height and 16 pixel fields.","- After installation on an iPhone (iOS 16.4 or later) and an Android phone a test alert arrives with the app closed.
+- In flight mode the app opens and shows the last list with its time.","06, 05"
+"DR-061","Alerts on the locked phone, quiet hours, SMS as a safety net","Task","P1","Reach the driver","Months 4 to 6","2027-07-03","App open for all members","Server","core approval-needed","Developer","44","70","0","0","2640","4200","push free, SMS from about 0.48 euros (20 drivers) to 23.60 euros (1,000 drivers) a month","DR-048 DR-060 DR-051","BE-13 UX-39","","Messages reach a driver only while the app is open. On the road a group chat is always faster.
+
+Steps:
+- Message queue inside the database, written together with the event, a sender every minute.
+- Push first. SMS only when a critical message stays unread for 3 to 5 minutes.
+- Quiet hours 22:00 to 06:00 except critical messages.
+- Text pattern: what happened, route, day and time, price, first name of the colleague, next step. Never the name of a passenger.","- An agreed job reaches a locked Android phone and an installed iPhone app within 60 seconds.
+- The same event never creates two messages.
+- Each alert fits in two lines in Greek and English. Russian follows with DR-078.
+- Reminders 24 and 2 hours before an agreed trip arrive once. Their function is not written yet.","07, section 11"
+"DR-062","New password, clear sign-in, second factor for the office","Task","P1","Papers and trust","Months 4 to 6","2027-07-03","App open for all members","App screens","security ux","Developer","10","18","0","0","600","1080","none","DR-015","UX-20 SEC-20","","A driver who forgets the password is lost today.
+
+Steps:
+- Password reset and a clear sentence for every failed link.
+- Separate headings for ""Sign in"" and ""New driver"".
+- Longer passwords and a check against known leaked ones.
+- A second factor for administrators.","- A driver sets a new password alone.
+- An administrator needs the second factor to open the office.","05, 09"
+"DR-063","Suspend, block, report, and give reasons","Task","P1","Papers and trust","Months 4 to 6","2027-07-03","App open for all members","App screens","trust legal","Developer","16","30","0","0","960","1800","none","DR-045 DR-059","SEC-38 LEG-20 FIX-06","","Trust between strangers needs a way to react. In our reading European rules ask for reasons (L14). The way to object is our recommendation.
+
+Steps:
+- Suspension with reason, start, end and right to object.
+- Block list for each driver, hidden on both sides.
+- Report button on profile, message and job. One simple office page lists the open and agreed jobs of the new tables with both drivers and closes a reported problem. The functions are written, the page is not.
+- Reasons in writing, 14 days to object.
+
+Note: Sum of the findings 24 to 48 hours. SEC-38 and LEG-20 describe the same report path.","- A suspended driver cannot publish or accept, keeps access to own data and sees the reason.
+- Blocked people do not see each other's listings.
+- Each refusal and suspension stores reason, person and answer.","09, 10"
+"DR-064","A simple account for job givers without a taxi","Task","P1","Jobs and free taxis","Months 4 to 6","2027-07-03","App open for all members","App screens","core b2b","Developer","10","18","0","0","600","1080","none","DR-052 DR-059","CMP-16 BIZ-01","","The first planned job giver is an agency. Today only drivers with a licence and a plate can register.
+
+Steps:
+- Company account, approved by the founder, with one or two people.
+- It may publish jobs and see their state, nothing else.
+
+Note: Both findings are solved by the same account, so the hours count once.","- An approved company publishes a job in under two minutes.
+- It never appears as a driver and sees no job of another company in detail.","02, 07"
+"DR-065","Limits per person and cost alarms","Task","P1","Solid ground","Months 4 to 6","2027-07-03","App open for all members","Server","security devops","Developer","7","14","0","0","420","840","none","DR-031","SEC-22 OPS-17","","Paid services and the sign-in need limits before strangers join.
+
+Steps:
+- Limits per person and address for sign-in, posting and paid services.
+- Budgets with alerts at 50 and 75 percent at each provider.","- A test with many requests is stopped, normal use never meets the limit.
+- Each provider has a budget alert.","09, 12"
+"DR-066","No reason to touch the phone while driving","Task","P1","Papers and trust","Months 4 to 6","2027-07-03","App open for all members","App screens","safety","Developer","8","14","0","0","480","840","none","DR-061","UX-27","","Nothing in the app speaks against using it at 100 km/h. A web page cannot lock the phone, but it can take away the reason to touch it.
+
+Steps:
+- No countdown for the driver who answers, no better place in the list for fast answers.
+- Each alert says in one line what, when and what the driver keeps, and ends with ""Open it when you are parked"".
+- No job alert between ""Passenger in the car"" and ""Finished"".
+- The line ""Only when parked"" on the question ""Take this job?"" and on both forms, one clear sentence in the terms and in the welcome.
+
+Note: This needs 2 to 5 hours. The other 6 to 9 hours stay in the budget as a reserve for a cover above 10 km/h, which only an app from the store can do well.","- No screen shows a running clock to the driver who should answer.
+- No job alert sounds between ""Passenger in the car"" and ""Finished"".
+- Five of five test drivers know from the alert alone what the job is, when it starts and what they keep.","05, chapter 9"
+"DR-067","Bad signal: nothing is lost and nothing is sent twice","Task","P1","Reach the driver","Months 4 to 6","2027-07-03","App open for all members","App screens","mobile","Developer","8","14","0","0","480","840","none","DR-057 DR-046","FE-04","","Without a signal the app breaks and texts already written are lost.
+
+Steps:
+- Keep a started form and unsent messages in the phone.
+- A line ""No signal"" on every page.
+- Accepting a job never works without a signal, and says so.","- Connection cut before sending: within 10 seconds a clear sentence, form still there.
+- Connection back: one row in the database.","06"
+"DR-068","Plan for an incident and one practice run","Task","P1","Papers and trust","Months 4 to 6","2027-07-03","App open for all members","Infrastructure","security privacy","Developer and founder","4","8","2","4","240","480","none","DR-031","SEC-31","","When data gets lost, the law gives 72 hours. A plan that nobody practised does not help.
+
+Steps:
+- Print appendix/09-INCIDENT-PLAN.md (contact list, levels, first hour, message texts) and write the names and numbers on it by hand.
+- A switch that makes the app read-only, and a message bar for all drivers that needs no new version (12-INFRASTRUCTURE.md, chapter 6.3).
+- One practice run.
+
+Note: Sum of the finding 6 to 12 hours, shared between developer and founder.","- In the practice run the founder finds the page, switches the app to read-only and writes the notice draft within two hours.","09"
+"DR-069","Test with five drivers before strangers join","Task","P1","Market test","Months 4 to 6","2027-07-03","App open for all members","Testing","research ux","Founder","0","0","8","12","0","0","none","DR-056 DR-061 DR-051","","","Only drivers can say whether the screens are clear in the car.
+
+Steps:
+- Nine tasks of 05-UI-UX-AUDIT.md, chapter 12, own phones, car parked, one session at noon.
+- The founder reads the task and stays silent.
+- Three marks count only when their part is built: the new registration, the saved routes and the landing page. Repeat these tasks then.","- 4 of 5 finish each task without help.
+- Free taxi for the first time under 45 seconds, giving a job under 90 seconds.","05, 16"
+"DR-070","App gate: open the app for all members","Task","P0","Market test","Months 4 to 6","2027-07-03","App open for all members","Business","decision gate","Founder","0","0","1","1","0","0","none","DR-044 DR-058 DR-059 DR-061 DR-063 DR-062 DR-065 DR-066 DR-067 DR-068 DR-064 DR-069 DR-041 DR-039 DR-056 DR-018 DR-032 DR-053","CMP-02","","Today a group chat wins on every point that matters. Members move from the phone to the app only when it is faster and safer than a group, because now people join whom the founder does not know personally.
+
+Steps:
+- Check the list ""Before the app opens for all members"" in 20-LAUNCH-CHECKLIST.md.","- Every line of the list is ticked.
+- 20 test jobs were seen by a second driver within 10 seconds, one winner in 100 of 100 tests, no expired job visible.","20, 14"
+"DR-071","Gate 5, 31 May: second direction, and the payment test by hand","Task","P1","Money","Months 4 to 6","2027-07-03","Commercial launch","Business","decision gate payments","Founder","0","0","12","22","0","0","none","DR-044","FIN-05","","The price can be tested without any payment software: 30 drivers, one announced rule, an invoice by the accountant.
+
+Steps:
+- Compare with the targets of 31 May.
+- The second direction starts at hotels. Check that the lawyer has said yes to question L1 (b).
+- Third letter to the lawyer (L16 and L17) in April. The answers must be there before the price is announced on 1 May.
+- Announce the price 30 days before the first invoice.
+- The first 30 drivers with two filled returns are asked to pay 9.99 euros for 30 days, by bank transfer. Who says no takes no new job for 30 days.","- Second direction only with a written yes to L1 (b), 11 jobs a day and 40 percent filled for four weeks, 15 drivers with two or more filled returns. Without (b): Larnaca Airport to Ayia Napa and Protaras, if agencies promise five jobs a day.
+- 18 or more of 30 drivers pay: go on. 10 to 17: change one thing and repeat. 9 or fewer: build no payment software.","14, 13"
+"DR-072","The way home finds the job: return plan and matching","Task","P1","Jobs and free taxis","Months 4 to 6","2027-07-03","Commercial launch","Server","core matching","Developer","44","70","0","0","2640","4200","none","DR-047 DR-061 DR-058","BE-12 UX-11","","This is the difference to a notice board and the reason to pay later. Until it is ready a person matches by telephone.
+
+Steps:
+- Return plan with one tap after a trip.
+- Fixed rules that a driver can check: money, time, road, base area, trust. No learning machine.
+- One alert per plan, not per job.
+- Fitting jobs first, each with one line of reason.
+
+Note: The formula and its database part exist and were tested with 17 cases.","- The 17 test cases give the documented results.
+- A driver with a plan gets at most one alert per plan and hour.
+- Each alert shows gain, extra time and extra kilometres.
+- No reason is shown that the server did not calculate.","07, section 9"
+"DR-073","The figures for the weekly decision","Task","P1","Market test","Months 4 to 6","2027-07-03","Commercial launch","App screens","analytics admin","Developer","20","36","0","0","1200","2160","none","DR-045 DR-048","BE-35 GRO-07","","The gates need numbers: jobs a day, share filled, time to agreement, second jobs.
+
+Steps:
+- Four small tables and one function (written and tested).
+- One page for the founder with the North Star ""filled returns per week"" on top.
+- Count visitors, sign-ups, first fitting job and opened alerts without following persons.","- The page shows the figures of the brief with the documented calculation.
+- A test month gives the known results.","07, section 12, 14"
+"DR-074","Home: state, next trip, two big buttons","Task","P1","Jobs and free taxis","Months 4 to 6","2027-07-03","Commercial launch","App screens","ux","Developer","20","34","0","0","1200","2040","none","DR-056 DR-072","UX-05","","The first screen decides whether a driver opens the app every day.
+
+Steps:
+- State banner, next trip, ""I'm going back empty"", ""I have a job to give"", then jobs that fit.
+- Bottom bar: Home, Jobs, New, My trips, Profile.
+
+Note: Finding 24 to 40 hours. The building blocks exist by then.","- At 360 by 740 pixels the state, the next trip and both buttons are visible without scrolling.
+- 5 of 5 test drivers find ""I'm going back empty"" within 5 seconds.","05"
+"DR-075","Usual routes and ""the same again"" in 15 seconds","Task","P1","Jobs and free taxis","Months 4 to 6","2027-07-03","Commercial launch","App screens","ux","Developer","16","28","0","0","960","1680","none","DR-053 DR-074","UX-07","","The brief asks for 10 to 15 seconds for a repeated posting. In the measured drawing it takes two taps.
+
+Steps:
+- Usual routes as large buttons.
+- Now, +30 minutes, +1 hour, other time.
+- After a finished trip offer the way back.","- With five drivers 8 of 10 repeated postings take less than 15 seconds, car parked, normal mobile line.","05"
+"DR-076","Colleagues you trust, and handing a job over","Task","P1","Papers and trust","Months 4 to 6","2027-07-03","Commercial launch","App screens","trust growth","Developer","18","34","0","0","1080","2040","none","DR-056 DR-063","UX-50 BE-29 SEC-12 BE-32 BIZ-04","","Drivers give jobs first to people they know. A colleague can be added today only with a number of 36 characters.
+
+Steps:
+- Add a colleague by phone number, QR code or after a finished trip. The colleague agrees first.
+- Hand an agreed job over: the job giver agrees, then the colleague within 30 minutes.
+- Text and rule: whoever drives keeps the fare, unless both agree something else.
+- List of drivers who agreed to be listed.","- Two drivers standing side by side connect in under 20 seconds.
+- Ten taps give one transfer.
+- After a transfer only the new driver sees the passenger data.","07, 05, 02"
+"DR-077","Start page that a driver understands in 30 seconds","Task","P1","Look, words, languages","Months 4 to 6","2027-07-03","Commercial launch","App screens","growth copy","Developer","12","20","0","0","720","1200","none","DR-011 DR-028 DR-049","UX-53","","The start page does not say how it works, what it costs and who is behind it.
+
+Steps:
+- Order of the page as in 05-UI-UX-AUDIT.md, chapter 7.7, texts of 14-GROWTH-STRATEGY.md in three languages.
+- Only sentences that are true on the day of publication.","- After 30 seconds 4 of 5 drivers can say what it does, for whom, what it costs and what they need to join.","05, 14"
+"DR-078","Russian, and the remaining texts","Task","P1","Look, words, languages","Months 4 to 6","2027-07-03","Commercial launch","App screens","i18n","Developer","8","16","0","0","480","960","reading by a native speaker is part of the 500 euros of the package ""Greek and English""","DR-051","FE-14","","Part of the drivers prefer Russian.
+
+Steps:
+- Third text file, read by a native-speaking driver.
+- Move the last texts out of the code.
+
+Note: FE-14 was estimated at 30 to 50 hours. Most of it is done with the package ""Greek and English"".","- Every text exists in all three languages.
+- A script finds no visible text outside the language files.","05, 06"
+"DR-079","Chat: newest first, nothing twice, unread on top","Bug","P1","Reach the driver","Months 4 to 6","2027-07-03","Commercial launch","App screens","bug","Developer","9","16","0","0","540","960","none","DR-045 DR-067","FE-17 FE-24","PERF-02","The chat shows the oldest messages and shows own messages twice.
+
+Steps:
+- Newest 50 first with ""load older"".
+- A number per message, so that a repeat is recognised.
+- Conversation with a new message on top. The list asks the database once for all conversations.","- 60 messages: number 60 is visible on opening.
+- Three sent messages appear three times in total.
+- The message list needs the same number of steps with 5 and with 50 conversations.","06, 11"
+"DR-080","Cyprus time and one way to write amounts","Bug","P1","Look, words, languages","Months 4 to 6","2027-07-03","Commercial launch","App screens","bug i18n","Developer","7","13","0","0","420","780","none","DR-051","FE-13 DB-14","","Dates are written by hand in 36 places, and days are cut in UTC. Two nights a year show wrong times.
+
+Steps:
+- Four functions: day, time, ""in 40 minutes"", money, always Europe/Nicosia.
+- Reports cut days and quarters in Cyprus time.
+
+Note: New screens use the functions from the first day. This package repairs reports and old places.","- The same job shows the same time in the list, on its page and in the alert, also on a phone set to London.
+- Tests for 28 March and 31 October 2027 pass.","06, 08"
+"DR-081","Delete by age, show my data, close an account","Task","P1","Law and privacy","Months 4 to 6","2027-07-03","Commercial launch","Database","privacy","Developer","14","26","0","0","840","1560","none","DR-045 DR-048","LEG-13","","Until then the developer does it by hand within 30 days, on the word of the founder. That is possible with 50 drivers but not with 200.
+
+Steps:
+- Daily job that deletes by the table of 08-DATABASE-AUDIT.md (written and tested).
+- ""Show my data"" and ""Close my account"".
+- Shared jobs stay complete for the other side, without a name.
+
+Note: D2 is the only one of the 31 tests that may stay red until this package. Until then the developer closes an account by hand on the word of the founder, after its agreed jobs are done: start the prepared function, delete the stored photos, empty the sign-in record. Nobody deletes a person in Supabase.","- A deleted test account leaves the job of the partner complete, without a name.
+- The daily job writes how many rows it deleted.
+- Test D2 of 16-TESTING-PLAN.md is green.","08, 10"
+"DR-082","What Dromos brought me this month","Task","P2","Money","Months 4 to 6","2027-07-03","Commercial launch","App screens","retention","Developer","15","26","0","0","900","1560","none","DR-056 DR-080","BE-34 DB-32 SEC-36","","The proof that the fee pays for itself. Today the page is always empty and shows a commission.
+
+Steps:
+- Finished jobs, income, amount between the two, empty kilometres avoided, assumptions next to every saving.
+- Plain list as a file for the accountant, without tax.
+- Counts of kept and cancelled jobs from the history.","- After three finished jobs the page shows the same amounts as the jobs.
+- No tax rate is shown.
+- The counts on a profile equal the history.","07, 13"
+"DR-083","All tests run by themselves on every change, and one journey after each release","Task","P1","Solid ground","Months 4 to 6","2027-07-03","Commercial launch","Testing","qa","Developer","34","60","0","0","2040","3600","none","DR-024 DR-039 DR-056 DR-052 DR-081","QA-01 QA-04","","Automated checks run 12 percent of the code. No page and no rule of the database has a test.
+
+Steps:
+- Turn the 31 tests and the seven further ones of 16-TESTING-PLAN.md, section 8, into lasting tests, as far as the packages before have not brought them.
+- Run them on every change.
+- After each release one short journey on the test copy.
+
+Note: Sum of the findings 44 to 78 hours, minus the tests made with the repair.","- 31 of 31 tests and the seven further ones are green on a computer and in the workflow.
+- The journey test fails on the code of today and passes only when the journey works.","16"
+"DR-084","Registration in two steps with a code to the phone","Task","P1","Papers and trust","Months 7 to 12","2027-12-31","Commercial launch","App screens","ux security approval-needed","Developer","24","42","0","0","1440","2520","one SMS per registration, about 0.025 euros each","DR-062 DR-058","UX-17 UX-19 SEC-35 QA-25","","There are two different registrations today, and car data is asked twice.
+
+Steps:
+- Step 1: mobile number, code by SMS, name, consent.
+- Step 2, before the first job: papers and car.
+- A changed number needs a new code and is followed everywhere.
+- Remove the old forms.
+
+Note: Sum of the findings 28 to 49 hours.","- Step 1 in at most 3 screens and 8 taps, step 2 in at most 4 screens and one typed field.
+- 4 of 5 test drivers finish without help.
+- The test for a changed number passes.","05, 09"
+"DR-085","One page that shows the state of each paper","Task","P1","Papers and trust","Months 7 to 12","2027-12-31","Commercial launch","App screens","ux trust","Developer","10","16","0","0","600","960","none","DR-059","UX-21","","A driver who waits does not know what is missing. At the start the founder calls each driver.
+
+Steps:
+- One line per paper, the reason for a refusal in plain words, a button to photograph only this paper again.
+- One realistic promise about the waiting time.","- The state of each paper is one tap from Home.
+- A refused photo is replaced in three taps.
+- The promised time is met in 90 percent of cases.","05"
+"DR-086","Office: all daily work without a developer","Task","P1","Papers and trust","Months 7 to 12","2027-12-31","Commercial launch","App screens","admin","Developer","30","52","0","0","1800","3120","none","DR-026 DR-063 DR-073","BE-17","","From about 100 drivers the founder cannot work with single pages and phone calls any more.
+
+Steps:
+- People, listings and jobs, problems, record of decisions, messages to drivers.
+- All through server functions that check the role and write the record.
+
+Note: Finding 40 to 70 hours. About 10 to 18 hours of it are done earlier.","- The founder does the twelve tasks of 07-BACKEND-AUDIT.md, section 12.3, alone.","07, 05"
+"DR-087","Settings for everybody","Task","P2","Look, words, languages","Months 7 to 12","2027-12-31","Commercial launch","App screens","ux","Developer","10","16","0","0","600","960","none","DR-084","UX-25","","Name, phone and photo cannot be changed today.
+
+Steps:
+- Name, photo, phone with a new code, language, light or dark, alerts, sign out, close account.
+- Car data under ""My car"", with a new check when the plate changes.","- Each field is still there after a reload.
+- A changed plate sets the car to ""being checked"".","05"
+"DR-088","Large text, screen readers and voice control","Task","P2","Look, words, languages","Months 7 to 12","2027-12-31","Commercial launch","App screens","accessibility","Developer","10","18","0","0","600","1080","none","DR-049","UX-33 FE-21 PERF-07","","Many drivers use larger text. The accessibility score is under 95 on all ten measured pages.
+
+Steps:
+- Names for all fields, buttons and icons.
+- Pages at 130 and 200 percent text.
+- Automatic check in the tests.","- Lighthouse accessibility above 95 on the pages for drivers.
+- At 200 percent no button is cut and no page scrolls sideways.","05, 06, 11"
+"DR-089","Pages that wait visibly on a slow line, and a list that keeps its place","Task","P2","Look, words, languages","Months 7 to 12","2027-12-31","Commercial launch","App screens","performance","Developer","12","22","0","0","720","1320","none","DR-054","UX-36 UX-14 PERF-02 PERF-06","","On a slow line the posting page ignores taps for 6.5 seconds, and pages ask the database one question after the other.
+
+Steps:
+- Less code for the two form pages, grey buttons until they work.
+- Questions to the database at the same time.
+- Filters and position in the address of the page.
+- Check the login on the own server where that is enough.
+
+Note: Sum of the findings 14 to 28 hours.","- On the measured slow line the main button reacts within 2.5 seconds or visibly waits.
+- No page needs more than three steps to the database.
+- Going back shows the same list at the same place.","11, 05, 06"
+"DR-090","One description per form, one place for each list and rule","Task","P2","After the opening","Months 7 to 12","2027-12-31","Nothing waits for it","App screens","quality","Developer","12","22","0","0","720","1320","none","DR-052 DR-084","FE-11 FE-12","","21 forms check their input by hand, and screen and server follow different rules.
+
+Steps:
+- One description per form for screen and server.
+- Job states, districts, vehicle types and plans once.
+- Split the largest screens only where they are touched anyway.
+
+Note: Sum of the findings 20 to 34 hours. The new forms start this way.","- The server refuses exactly what the screen refuses, with the same sentence.
+- No screen file is longer than 300 lines.","06"
+"DR-091","One price table for page, checkout and invoice","Task","P1","Money","Months 7 to 12","2027-12-31","Commercial launch","Server","payments approval-needed","Developer","4","8","0","0","240","480","card fees see 13 and 18","DR-071 DR-083 DR-082","BE-18 FIN-04 FIN-11","","Prices shown, charged and sold do not match today. Build it only after the payment test, and only when the numbers of 13-MONETIZATION.md, chapter 5, are close.
+
+Steps:
+- One price table that page, checkout and invoice read. One pass, no second plan, no fleet plan.
+- Start with a payment link. The founder confirms each payment once.
+- Payment never touches the licence sign.","- The price on page, checkout and invoice comes from the same row.
+- No page, checkout or message names a second plan, a priority or a badge that can be bought.","13, 07"
+"DR-092","VAT, invoice, cancellation and refund","Task","P1","Money","Months 7 to 12","2027-12-31","Commercial launch","Server","payments legal","Developer and founder","10","18","2","4","600","1080","none","DR-091 DR-012","LEG-18 LEG-15","","The first paid month needs correct invoices. The yearly platform report is a question for the accountant.
+
+Steps:
+- Prices with VAT, automatic invoice, credit note.
+- Nothing renews by itself. A switch ""I take no more paid jobs"".
+- If the accountant says yes to A1: protected form for the report data.
+
+Note: Without the form for the yearly report (6 to 12 hours more if the accountant says it is needed).","- A test purchase gives a correct invoice, ends without a new charge and can be given back with a credit note.
+- The accountant has written ""needed"" or ""not needed"" for the yearly report.","10, 13"
+"DR-093","Launch gate: open the registration, and decide separately about the fee","Task","P1","Money","Months 7 to 12","2027-12-31","Commercial launch","Business","decision gate","Founder","0","0","1","2","0","0","outside security test before the fee, about 2,000 euros plus VAT (1,000 to 3,400, Assumption)","DR-071 DR-081 DR-086 DR-084 DR-083","FIN-06","","From here strangers join without a personal meeting. A fee that comes too early can empty the board, so it is an own decision with own numbers.
+
+Steps:
+- Check list 5 ""Before the commercial launch"" in 20-LAUNCH-CHECKLIST.md.
+- Before the fee: order the outside security test on the test copy (about 2,000 euros plus VAT, 09-SECURITY-PRIVACY.md, chapter 10.5) and repair serious findings first.
+- Fee for everybody only when 60 percent of at least 10 jobs a day were filled for four weeks, 100 drivers had two filled returns and the payment test was passed.
+- Tell all drivers the date of the fee 30 days before.","- One full summer is behind you and at least 40 drivers had two or more filled returns in August.
+- Every line of part A of the list is ticked. For the fee also part B.
+- The fee starts between April and October, not in winter.","13, 20"
+"DR-094","Watch the rules every month","Task","P2","Law and privacy","Months 7 to 12","2027-12-31","Nothing waits for it","Legal","legal","Founder","0","0","4","8","0","0","none","DR-058","LEG-26","","A reform with rules for platforms is planned. The market can change with one law.
+
+Steps:
+- Four sources of 10-COMPLIANCE.md once a month.
+- Export of vehicles and licences ready for the authority.","- The last check is not older than a month.
+- The export works.","10"
+"DR-095","Write or paste a job: the form fills itself, a person checks","Task","P2","After the opening","Months 7 to 12","2027-12-31","Nothing waits for it","App screens","ai posting","Developer","28","44","6","10","1680","2640","none","DR-052 DR-047 DR-042","AI-06 AI-01","","Job givers receive their bookings as messages. A reader with fixed rules works inside the phone and costs nothing. It pays only if companies hand over more jobs because of it.
+
+Steps:
+- Complete the 120 real booking messages that the phone trial has collected, with permission and without names and numbers. Run the finished proof (appendix/15-reader.ts) on 60 of them.
+- Go on only if at least half are read with the right route, day and time, and three of the first five job givers still send their jobs as text messages eight weeks after the new form opens.
+- Text to draft: every field is marked ""read"" or ""please check"". Own desk first, then all members.","- Nothing is published without a tap on a checked draft.
+- On 60 locked test messages the pass marks of 15-AI-AUTOMATION.md, chapter 7, are met.
+- A cancellation in any word form (""ακυρώθηκε"", ""akirothike"", ""отменяется"") never creates a listing without a question.
+- ""Tomorrow afternoon 3:30"" is 15:30, and ""3:30"" alone leads to a question.
+- Route, and day with time, each need an own tap.","15, chapter 5"
+"DR-096","Real flight times at a job","Task","P2","After the opening","Months 7 to 12","2027-12-31","Nothing waits for it","Server","airport approval-needed","Developer","24","44","0","0","1440","2640","about 18 euros a month for flight data, whatever the number of drivers","DR-061 DR-048 DR-071","BE-24 BE-36","","Useful at the airport, but no reason to join: the airports show arrivals for free. Build it only after the stop rule is passed.
+
+Steps:
+- Written confirmation that the provider covers Larnaca and Paphos.
+- One shared board every 15 minutes, a link from a job to its flight, three messages: landed, late, cancelled.
+- Time limit and second try for all outside calls.","- A job with a flight number shows the expected landing time with source and age.
+- A delay of 20 minutes or more reaches the driver within 20 minutes.
+- With the provider switched off the page answers within 10 seconds.","07, section 10"
+"DR-097","Speed measured on real phones","Task","P2","After the opening","Months 7 to 12","2027-12-31","Nothing waits for it","Infrastructure","performance","Developer","3","6","0","0","180","360","none","DR-039","PERF-08","","Nobody will notice when the app becomes slow.
+
+Steps:
+- Report the five web figures without personal data.
+- Stop a release when a page for drivers needs more than 200 kB of code or falls below 90 points.
+
+Note: Do the first step already with the app for all members, if two hours are free. Otherwise nobody sees the speed on real phones when the first members arrive.","- After one week the values at the 75th percentile exist per page.
+- A build with a heavy library is stopped.","11"
+"DR-098","Remove old code and old tables","Task","P1","After the opening","Months 7 to 12","2027-12-31","Commercial launch","Server","quality","Developer","20","36","0","0","1200","2160","none","DR-083 DR-056","BE-41 FE-10 PERF-09 DB-31 QA-02","","The old marketplace, unused services and imitation tests stay behind. They confuse the next developer and hide faults.
+
+Steps:
+- Delete unused files and exports, and the old tables by the steps of 08-DATABASE-AUDIT.md, chapter 16.
+- Move tests that touch data to the local database, delete the rest.
+- Rules only in database functions, thin server functions around them.
+
+Note: Sum of the findings 27 to 49 hours. Part of the old code goes with the packages before.","- A search for direct writes to listings from the screens finds nothing.
+- No test contains its own imitation of a table.
+- The script reports 0 unreachable files.","06, 07, 16"
+"DR-099","Be able to leave: second provider, second person","Task","P3","After the opening","Months 7 to 12","2027-12-31","Nothing waits for it","Infrastructure","devops","Developer","1","2","0","0","60","120","none","DR-008 DR-002","OPS-19","","The product depends on two companies.
+
+Steps:
+- Nightly copy at a third provider.
+- One page with the steps for moving.","- A second person can enter every account.
+- The page exists and was read by a developer.","12"
+"DR-100","Later: portal for hotels and agencies","Task","P4","Later, only with proof","Later, only with proof","","Nothing waits for it","App screens","b2b","Developer","20","35","0","0","1200","2100","none","DR-064 DR-093","SEC-08 SEC-33 FE-22 UX-52","","Only after the conditions of 02-BUSINESS-MODEL.md, chapters 10 and 11. These hours only repair the present hotel pages. A real portal takes 80 to 132 hours.
+
+Steps:
+- Separate the data of each hotel or agency, tested with two companies.
+- Staff join through a confirmed invitation.
+- Layout for large screens.","- With two companies each one sees only its own bookings.
+- Only the invited person gets access.","02, 09"
+"DR-101","Later: posting by WhatsApp text or voice","Task","P4","Later, only with proof","Later, only with proof","","Nothing waits for it","Server","ai approval-needed","Developer","24","44","0","0","1440","2640","3.29 to 283.30 euros a month for answers, by number of drivers","DR-084 DR-047 DR-093","BE-30 SEC-24 LEG-21","","Fits the habit of the drivers, but only when it understands normal sentences. Keep it switched off until then.
+
+Steps:
+- Only confirmed numbers of approved drivers.
+- One missing fact is asked back, a repeated message creates nothing.
+- Texts are deleted after 7 days, voice files at once.
+- Correct consent text.
+
+Note: Sum of the findings 27 to 50 hours.","- Of the 60 locked messages of 15-AI-AUTOMATION.md, chapter 7, at least 54 are understood or answered with one clear question, none is stored wrongly, and no cancellation becomes a listing.
+- The word for deletion deletes messages, drafts and number.","15, 07"
+"DR-102","Later: own voice service or a language model","Task","P4","Later, only with proof","Later, only with proof","","Nothing waits for it","Server","ai later","Developer","24","40","0","0","1440","2400","0.07 to 4.27 euros a month for speech, at 50 to 1,000 active drivers","DR-095","AI-02 AI-03 AI-04 AI-05 AI-07","","Speaking a trip takes about 14 to 21 seconds, two taps take 4 to 7. The speech model in the code ends on 26 February 2027.
+
+Steps:
+- Only after a test with 100 recordings made in parked cars.
+- A model that is still served, the right clock, all fields, one question instead of a guess.
+- Names and numbers are removed as far as possible before a text leaves the server. Some names always stay, so every such text is treated as personal data. Voice files are deleted at once.
+- Limit per person and day, limit of cost per month.
+
+Note: The repairs of the four smaller findings are part of the new voice service, so they are counted once.","- The pass marks of 15-AI-AUTOMATION.md, chapter 7, are met for Greek, English and Russian.
+- A written contract with the provider and a short impact assessment exist.
+- The text form always works without it.","15, chapter 6"
+"DR-103","Later: card payments through JCC","Task","P4","Later, only with proof","Later, only with proof","","Nothing waits for it","Server","payments","Developer","12","20","0","0","720","1200","none","DR-091","BE-19","","One payment company is enough. Switch JCC on only if drivers cannot pay with the first one.
+
+Steps:
+- One change with the condition ""still pending"".
+- Plan with start and end date in the same step.","- After a test payment the plan is active until the paid date.
+- Ten identical messages create one plan period.","07, 13"
+"DR-104","Later: price offers between two professionals","Task","P4","Later, only with proof","Later, only with proof","","Nothing waits for it","Server","feature","Developer","12","20","0","0","720","1200","none","DR-055","BE-28 SEC-13","","A fixed amount is simpler and faster. Build it only if drivers ask for it.
+
+Steps:
+- Offer before the acceptance, one open offer per driver, no limit from Dromos.
+- Acceptance changes amount and job in one step.","- Both sides always see the same amount.
+- An offer that ran out cannot be accepted.","07"
+"DR-105","Later: two jobs in a row, forecast, learned ranking","Task","P4","Later, only with proof","Later, only with proof","","Nothing waits for it","Server","ai","Developer","40","80","0","0","2400","4800","none","DR-072 DR-073","BE-43","","It needs data that does not exist yet. Decide after 1,000 finished matches.
+
+Steps:
+- Compare a learned ranking with the fixed formula for four weeks.","- Kept only if at least 10 percent more alerts lead to a job.","15, 07"
+"DR-106","The pass: two free jobs, starts with a job, ends after 30 days","Task","P1","Money","Months 7 to 12","2027-12-31","Commercial launch","Server","payments","Developer","8","14","0","0","480","840","none","DR-091 DR-056 DR-073","FIN-03","","The recommended price cannot be charged today: nothing counts finished jobs, and nothing knows how long a pass is valid. Build it together with the price table, after the payment test.
+
+Steps:
+- Count finished jobs of each driver from the jobs themselves. Remove the old counters.
+- Store start and end of each pass in the database, not in the phone.
+- From the third job on, the button shows the price when no pass is running. The job starts 30 days.
+- Give the pass back when its first job is cancelled and no other job takes place.","- Jobs one and two start no pass. Job three shows 9.99 euros and starts 30 days.
+- A second job on day 29 costs nothing. A job on day 31 starts a new pass.
+- A cancelled first job gives the pass back.
+- No driver can change the dates.","13, 18"
+"DR-107","Automatic card payment that cannot lose an event","Task","P2","Money","Months 7 to 12","2027-12-31","Commercial launch","Server","payments approval-needed","Developer","14","24","0","0","840","1440","card fees see 13 and 18","DR-091 DR-106 DR-083","BE-20","","Lost or doubled payment messages are ignored today. At the start a payment link and one look a day are enough. Automatic payment pays for itself only from about 150 passes a month.
+
+Steps:
+- Wait until about 150 passes a month are sold, or until the founder needs more than three hours a week for payments.
+- Store each payment message first, then work, answer with an error when storing fails.
+- Failed payment: messages on days 0, 3 and 7, no new job from day 8. No agreed job is lost.","- Each event is processed exactly once, also when it is sent three times.
+- After a refused card the driver sees what to do, and agreed jobs stay.","13, 07"
