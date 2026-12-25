@@ -1,0 +1,17 @@
+# Every Monday: one proposal that bundles the small updates (minor and patch) of the packages in package.json.
+# New main versions are left out, they need a planned change.
+# A merge into main is published at once, so test first: npm test, npm run typecheck, npm run build.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Nicosia
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
