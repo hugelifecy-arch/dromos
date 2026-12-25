@@ -87,6 +87,18 @@ flip checklist per integration.
    npm run dev
    ```
 
+## Checks
+
+Run these three before every merge into `main` (Node 22 or newer):
+
+```bash
+npm test            # runs every src/**/*.test.ts
+npm run typecheck   # checks the types, test files are left out
+npm run build       # production build
+```
+
+`npm run lint` is not set up yet.
+
 ## Project Structure
 
 ```
