@@ -21,6 +21,10 @@ Pre-launch. Engineering build is well ahead of customer validation; see
 for the gap analysis and ranked next-90-days plan. The audit doc is the
 right place to start if you are joining the project or evaluating it.
 
+New accounts are not open yet: the registration is switched off. How to open it
+again, and how the office adds an account by hand until then, stands in
+[`docs/runbook.md`](docs/runbook.md), §10.
+
 ## Documentation map
 
 | Doc | Purpose |
@@ -105,6 +109,7 @@ at build time.
 | Texts, titles and descriptions in both languages | `src/lib/content/start-page.ts` |
 | Layout | `src/components/StartPage.tsx` |
 | Who runs Dromos: name, address, phone, e-mail and, not required, hours | the five `OPERATOR_*` settings, see `.env.example` |
+| Steps for going live, and the sentences that only the owner can confirm | [`docs/runbook.md`](docs/runbook.md), §10 |
 
 - With the settings, the two buttons open WhatsApp with a prepared text and the
   foot of the page names who runs Dromos.
@@ -116,6 +121,9 @@ at build time.
 - A change of the settings needs a new build.
 - Every sentence must be true on the day it goes online. After a change of the
   texts, write the date into `START_PAGE_CHANGED`: the site map shows it.
+- Search engines may show only these two pages. Every answer below `/app`,
+  `/admin`, `/auth`, `/concierge`, `/api` and `/j` says "noindex", see
+  `next.config.js`.
 
 ## Checks
 
@@ -139,8 +147,8 @@ requests, and that nothing leads to a page that is switched off.
 src/
   app/
     page.tsx, en/ - Start page in Greek and English
-    pricing/      - Public pricing page
-    auth/         - Login, signup, sign-out, onboarding, OAuth callback
+    pricing/      - Price page, switched off
+    auth/         - Login, sign-out, onboarding, sign-in links, registration (switched off)
     app/          - Authenticated driver app (list of legs, post, feed, notifications, profile, …)
     concierge/    - Hotel-tenant portal + embeddable quote widget
     admin/        - Admin dashboard, users, …

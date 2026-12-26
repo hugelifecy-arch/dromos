@@ -1,7 +1,7 @@
-// Who runs Dromos: name, address, phone and e-mail for the public pages. They
-// come from settings on the server, so that no private address gets into the
-// repository. The start page is prepared at build time: a change needs a new
-// build.
+// Who runs Dromos: name, address, phone and e-mail for the start page and for
+// the contact in the app. They come from settings on the server, so that no
+// private address gets into the repository. The start page and the licence page
+// are prepared at build time: a change needs a new build.
 
 import { INVISIBLE_MARKS } from '@/lib/constants';
 

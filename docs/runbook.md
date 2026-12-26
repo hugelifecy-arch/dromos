@@ -45,6 +45,8 @@ Functions of the app that are not ready have a switch of their own, see §9.
 | `JCC_RETURN_URL` | — | ops | Public URL of `/api/payments/jcc/callback` — must be exact, no trailing slash |
 | **S18 Peer-handoff expiry cron** | | | |
 | `HANDOFF_EXPIRE_CRON_SECRET` | — | ops | Bearer token the scheduler sends on `/api/handoff/expire-stale`; if unset, the route returns 503 (refuses to run unsecured) |
+| **Who runs Dromos (§10)** | | | |
+| `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_PHONE`, `OPERATOR_EMAIL`, `OPERATOR_HOURS` | — | owner | Contact on the start page, on the licence page and in the settings of the app. Public |
 
 Vars not listed here (cookie secrets, NextAuth URLs, etc.) are covered by
 the standard Vercel deployment guide.
@@ -353,7 +355,7 @@ To switch a function off, go the same way back.
 | `companyAccounts` | Company accounts |
 | `fleet` | Fleet board |
 | `handoff` | Handing a leg to a trusted colleague |
-| `paidPlans` | Paid plans and payments |
+| `paidPlans` | Paid plans, payments and the price page |
 | `driverDirectory` | Search for drivers (the page of one driver is open) |
 | `jobDetails` | Page of one leg, and taking a leg (the list of legs is open) |
 | `chat` | Messages between drivers |
@@ -363,6 +365,97 @@ To switch a function off, go the same way back.
 | `reports` | Reported content in the office |
 | `oldTrips` | Trips and analytics in the office |
 | `callbackForm` | Call-back form on the start page and its list in the office, see §11 |
+| `registration` | New accounts: the page for them, and "Sign Up" and Google on the login page, see §10 |
+
+---
+
+## 10. Start page and registration
+
+`/` (Greek) and `/en` (English) say what Dromos is and that it is not open yet.
+Whoever has an account can sign in. The app offers no new accounts: the switch
+`registration` is off, so `/auth/register` answers "not found" and the login
+page shows neither "Sign Up" nor Google.
+
+**Settings outside the code:**
+
+| Where | Setting | Value |
+|---|---|---|
+| Supabase dashboard, Project Settings, Integrations, GitHub | "Deploy to production" | off |
+| Supabase dashboard, Authentication | "Allow new users to sign up" | off while the registration is closed |
+| Vercel, environment variables | the five `OPERATOR_*` settings | who runs Dromos, explained in `.env.example` |
+
+The operator data appear in three places: on the start page, on the licence page
+of a driver whose application was not accepted, and under "Contact" in the
+settings of the app. Without them none of the three names a contact. A change
+needs a new build.
+
+**Steps for going live, in this order.** Steps 1 to 5 belong before the merge:
+
+1. Switch "Deploy to production" off. The database project is linked to this
+   repository and can apply the files in `supabase/migrations` by itself after
+   every change of `main`. This version changes nothing there. From now on a
+   file is applied only by hand.
+2. Switch "Allow new users to sign up" off. Accounts that exist still sign in,
+   and the office can still add one by hand. Tried with a local copy of the
+   sign-in service.
+3. The owner confirms the sentences in the table below. Change a sentence first
+   if it is not true, in both languages, and write the date into
+   `START_PAGE_CHANGED` in `src/lib/content/start-page.ts`.
+4. Somebody who speaks Greek as first language reads `/`, the two texts that the
+   buttons put into WhatsApp, and the Greek sentence on the page "not found".
+5. Enter the operator data in Vercel, for "Production". The first four are
+   needed, and the phone number must have WhatsApp.
+6. Merge. Vercel builds the new version and puts it online by itself. If the
+   log of the build says "Contact data are not shown", it names the setting to
+   repair. Then build again.
+7. Take a real phone. Open `/`, tap both buttons once and the phone number too.
+   WhatsApp must open with the right number and the prepared text. Do the same
+   on `/en`.
+8. Open `/auth/register` and `/pricing`. Both must say "Page not found".
+9. Sign in with an account that exists. The settings of the app must show the
+   part "Contact". Then sign out.
+
+**Sentences that only the owner can confirm:**
+
+| Sentence | Where | It is true when |
+|---|---|---|
+| "We open when the legal questions are answered in writing and there are enough jobs." | start page | the owner waits for both |
+| Name, address, phone, e-mail and hours | start page, phone and e-mail also in the app | they belong to whoever runs Dromos, and somebody answers there |
+| "We use your number only to call you about Dromos. We delete it when you ask, at the latest after 6 months." | start page | somebody deletes the chats in WhatsApp and the contacts in the phone by hand. The automatic deletion in §11 knows only the numbers of the call-back form |
+| "A person checks every application by hand. This page shows the result." | licence page | somebody looks for new applications, see below |
+| "To change your licence details or to delete your account, call or write to us" | settings of the app | somebody does it, see below |
+
+**What the office does by hand, in the Supabase dashboard:**
+
+- **Check a licence.** The page for it is switched off (`licenceApproval`), and
+  no message comes in. In the table `driver_verification` the word `pending`
+  means that somebody waits. To accept, write `approved` into
+  `verification_status`, and in the table `profiles` set `is_verified` to true
+  for the same person. To refuse, write `rejected`, and into `rejection_reason`
+  one sentence for the driver. The licence page shows it at once.
+- **Change licence details.** Correct them in the same row of
+  `driver_verification`. When the driver shall send them again, delete the row:
+  then the form is back.
+- **Add an account.** Under Authentication, Users, with a confirmed e-mail
+  address and a password. The person signs in and opens `/auth/onboarding` once
+  to enter name and phone number.
+- **Delete an account.** Under Authentication, Users. The profile, the legs and
+  the licence details go with it.
+
+**To open the registration again:**
+
+1. The owner decides. The start page names the two conditions.
+2. Make `src/app/auth/register/page.tsx` say only what happens. Today it
+   promises an answer within 24 hours and asks for two photos of the licence.
+3. Switch `registration` on as described in §9. "Sign Up" and Google come back
+   to the login page by themselves. Google needs its own setting in the Supabase
+   dashboard, under Authentication. Without it take the button out.
+4. Change the sentences of the start page that say "not open yet", and the date
+   in `START_PAGE_CHANGED`.
+5. Switch "Allow new users to sign up" on, deploy, and make one new account on a
+   phone, up to the list of legs.
+
+`/pricing` does not belong to the registration. It opens with `paidPlans`.
 
 ---
 
