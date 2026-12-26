@@ -16,7 +16,7 @@ interface Answer {
 }
 
 const FIELD =
-  'flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all';
+  'flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all';
 const CHOICE = `${FIELD} appearance-none bg-no-repeat cursor-pointer`;
 const CHOICE_ARROW = {
   backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
