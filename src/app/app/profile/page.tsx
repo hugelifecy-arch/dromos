@@ -63,9 +63,11 @@ export default async function ProfilePage() {
           {isVerified && <VerifiedBadge size="md" />}
         </div>
         {isPendingVerification && (
-          <span className="inline-block text-xs font-medium px-2.5 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 mb-2">
-            Pending Verification
-          </span>
+          <Link href="/app/profile/verification" className="inline-block p-3 -m-3 -mb-1">
+            <span className="inline-block text-xs font-medium px-2.5 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 underline">
+              Pending Verification
+            </span>
+          </Link>
         )}
         {profile.bio && <p className="text-surface-400 text-sm mt-2">{profile.bio}</p>}
 

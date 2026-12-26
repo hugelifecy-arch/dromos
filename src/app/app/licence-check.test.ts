@@ -9,6 +9,7 @@ import headers from 'next/headers';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import DriverPage from './driver/[id]/page';
+import ProfilePage from './profile/page';
 
 const ME = { id: '00000000-0000-4000-8000-000000000001', email: 'driver@example.test' };
 const COLLEAGUE = { id: '00000000-0000-4000-8000-000000000002' };
@@ -62,5 +63,14 @@ test('the page of a colleague shows the badge when his licence is checked, and o
     const html = renderToStaticMarkup(await DriverPage({ params: Promise.resolve(COLLEAGUE) }));
     assert.match(html, /Test driver/);
     assert.equal(html.includes('lucide-badge-check'), checked, `checked: ${checked}`);
+  }
+});
+
+test('my profile leads to the licence page while I wait, and when I am not accepted', async (t) => {
+  const { licence } = await start(t, ME);
+  for (const status of ['pending', 'rejected']) {
+    licence.verification_status = status;
+    const html = renderToStaticMarkup(await ProfilePage());
+    assert.ok(/<a [^>]*href="\/app\/profile\/verification"/.test(html), status);
   }
 });
