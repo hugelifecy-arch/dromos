@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import OnboardingPage from './page';
 
 const USER = { id: '00000000-0000-4000-8000-000000000001', email: 'driver@example.test' };
+type Answer = readonly [status: number, content?: object];
 
 // What the sign-in library expects of a browser. A channel to other tabs would keep the test running.
 Object.assign(globalThis, {
@@ -29,13 +30,16 @@ const keepSubmit = (type: string, props: { onSubmit?: typeof submit } | null, ..
 Object.assign(globalThis, { React: { ...React, createElement: keepSubmit } });
 
 test('the tap on "Get Started"', async (t) => {
-  let signInService: { status: number; content: object };
-  let saved = 0;
+  // Status and content of every answer. The data interface has one for an update and one for an insert.
+  let signInService: Answer;
+  let dataInterface: Record<string, Answer | null>;
+  let asked: string[];
   const server = createServer((request, response) => {
-    const { status, content } = request.url!.startsWith('/auth/v1/') ? signInService : { status: 200, content: [{ id: USER.id }] };
-    if (request.method === 'PATCH') saved++;
+    const forSignIn = request.url!.startsWith('/auth/v1/');
+    if (!forSignIn) asked.push(request.method!);
+    const [status, content] = (forSignIn ? signInService : dataInterface[request.method!]) ?? [500];
     response.writeHead(status, { 'content-type': 'application/json' });
-    response.end(JSON.stringify(content));
+    response.end(content && JSON.stringify(content));
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => {
@@ -61,16 +65,20 @@ test('the tap on "Get Started"', async (t) => {
     return renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(OnboardingPage)));
   };
 
-  for (const [what, minutesLeft, status, content, address] of [
-    ['saves and opens the list', 60, 200, USER, '/app/rides'],
-    ['leads to the login when the session was ended', 60, 403, { error_code: 'session_not_found' }, '/auth/login'],
-    ['leads to the login when the session has run out and is not renewed', -1, 400, { error_code: 'refresh_token_not_found' }, '/auth/login'],
-    ['asks for a second try when too many requests came in', 60, 429, { error_code: 'over_request_rate_limit' }, null],
-    ['asks for a second try when the sign-in service fails', 60, 500, { error_code: 'unexpected_failure' }, null],
+  for (const [what, minutesLeft, signIn, update, insert, address] of [
+    ['saves and opens the list', 60, [200, USER], [200, [{ id: USER.id }]], null, '/app/rides'],
+    ['adds the profile when there is none yet', 60, [200, USER], [200, []], [201], '/app/rides'],
+    ['asks for a second try when the profile cannot be changed', 60, [200, USER], [500, { message: 'no database' }], null, null],
+    ['asks for a second try when the profile cannot be added', 60, [200, USER], [200, []], [409, { message: 'duplicate key' }], null],
+    ['leads to the login when the session was ended', 60, [403, { error_code: 'session_not_found' }], null, null, '/auth/login'],
+    ['leads to the login when the session has run out and is not renewed', -1, [400, { error_code: 'refresh_token_not_found' }], null, null, '/auth/login'],
+    ['asks for a second try when too many requests came in', 60, [429, { error_code: 'over_request_rate_limit' }], null, null, null],
+    ['asks for a second try when the sign-in service fails', 60, [500, { error_code: 'unexpected_failure' }], null, null, null],
   ] as const) {
     await t.test(what, async () => {
-      signInService = { status, content };
-      [state, goesTo, saved] = [[], [], 0];
+      signInService = signIn;
+      dataInterface = { PATCH: update, POST: insert };
+      [state, goesTo, asked] = [[], [], []];
       const session = { access_token: 'access', refresh_token: 'refresh', token_type: 'bearer', user: USER };
       const expires_at = Math.round(Date.now() / 1000) + minutesLeft * 60;
       document.cookie = `sb-127-auth-token=${encodeURIComponent(JSON.stringify({ ...session, expires_in: 3600, expires_at }))}`;
@@ -79,7 +87,7 @@ test('the tap on "Get Started"', async (t) => {
 
       const page = show();
       assert.deepEqual(goesTo, address ? [address] : []);
-      assert.equal(saved, status === 200 ? 1 : 0);
+      assert.deepEqual(asked, [update && 'PATCH', insert && 'POST'].filter(Boolean));
       assert.equal(page.includes('That did not work. Please try again.'), !address);
       // The button works again, or stays locked while the next page opens
       assert.equal(page.includes('>Get Started</button>'), !address);
