@@ -46,6 +46,8 @@ export default function OnboardingPage() {
       // Without network the session may still be there, so a second try can work
       if (isAuthRetryableFetchError(noUser)) throw noUser;
       if (!user) {
+        // As long as the session is there, the login only leads on to the list, as if everything was saved
+        if ((await supabase.auth.getSession()).data.session) throw noUser;
         router.push('/auth/login');
         return;
       }
