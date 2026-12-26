@@ -34,6 +34,8 @@ export default function BottomNav() {
             <Link
               key={href}
               href={href}
+              // The post page holds no data, so it is loaded ahead in full and opens at once
+              prefetch={isPost || null}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[48px] rounded-xl transition-colors active:scale-95 ${

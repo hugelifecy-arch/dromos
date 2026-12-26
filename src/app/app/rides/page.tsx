@@ -191,7 +191,7 @@ export default function RidesPage() {
       ) : (
         <div className="p-8 text-center">
           <p className="text-lg text-white mb-1">No open legs right now</p>
-          <Link href={`${ROUTES.post}?tab=leg`} className="inline-block py-2 text-sm text-brand-400 hover:underline">
+          <Link href={`${ROUTES.post}?tab=leg`} prefetch className="inline-block py-2 text-sm text-brand-400 hover:underline">
             Do you drive back empty? Post your leg.
           </Link>
         </div>
