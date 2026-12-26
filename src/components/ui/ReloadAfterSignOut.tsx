@@ -14,8 +14,9 @@ function reloadWhenSignedOut() {
 
 /**
  * After Sign Out the browser may still hold pages of the app: in its memory
- * for the Back button, or in a second tab. When one of them is shown again, it
- * is hidden and loaded from the server, and the middleware asks for the login.
+ * for the Back button, or in a second tab. When one of them is shown again and
+ * nobody is signed in any more, it is hidden and loaded from the server, and
+ * the middleware asks for the login.
  */
 export default function ReloadAfterSignOut() {
   const pathname = usePathname();
