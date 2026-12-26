@@ -4,12 +4,11 @@ export const metadata = { title: 'Drivers' };
 import { createClient } from '@/lib/supabase-server';
 import { ArrowLeft, Search, MapPin, Star } from 'lucide-react';
 import { AVATAR_PLACEHOLDER } from '@/lib/constants';
+import { LICENCE_DISTRICTS } from '@/lib/constants/locations';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import FollowButton from '@/components/feed/FollowButton';
 import Link from 'next/link';
 import DriverSearch from './DriverSearch';
-
-const DISTRICTS = ['Nicosia', 'Limassol', 'Larnaca', 'Paphos', 'Famagusta', 'Kyrenia'];
 
 export default async function DriversPage({
   searchParams,
@@ -80,11 +79,11 @@ export default async function DriversPage({
         >
           All
         </Link>
-        {DISTRICTS.map((d) => (
+        {LICENCE_DISTRICTS.map((d) => (
           <Link
             key={d}
             href={`/app/drivers?district=${d}`}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap capitalize transition-colors ${
               district === d ? 'bg-brand-600 text-white' : 'bg-surface-800 text-surface-400 hover:text-white'
             }`}
           >
@@ -113,7 +112,7 @@ export default async function DriversPage({
               </div>
               <div className="flex items-center gap-2 text-xs text-surface-500">
                 {driver.verification?.licence_district && (
-                  <span className="flex items-center gap-0.5">
+                  <span className="flex items-center gap-0.5 capitalize">
                     <MapPin className="w-3 h-3" />
                     {driver.verification.licence_district}
                   </span>
@@ -141,7 +140,7 @@ export default async function DriversPage({
           <div className="p-8 text-center text-surface-500">
             <p className="text-lg mb-2">No drivers found</p>
             <p className="text-sm">
-              {q ? `No results for "${q}"` : district ? `No verified drivers in ${district} yet` : 'No drivers registered yet'}
+              {q ? `No results for "${q}"` : district ? <>No verified drivers in <span className="capitalize">{district}</span> yet</> : 'No drivers registered yet'}
             </p>
           </div>
         )}
