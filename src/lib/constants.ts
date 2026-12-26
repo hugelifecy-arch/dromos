@@ -61,3 +61,7 @@ export const ROUTES = {
 export const AFTER_LOGIN = ROUTES.rides;
 
 export const AVATAR_PLACEHOLDER = 'https://api.dicebear.com/7.x/initials/svg?seed=';
+
+// Marks that phones and address books add to a copied number, most of them for
+// the writing direction. Nobody can see them, so they are dropped.
+export const INVISIBLE_MARKS = /[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;

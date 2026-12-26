@@ -3,6 +3,8 @@
 // repository. The start page is prepared at build time: a change needs a new
 // build.
 
+import { INVISIBLE_MARKS } from '@/lib/constants';
+
 export interface Operator {
   name: string;
   address: string;
@@ -15,10 +17,7 @@ export interface Operator {
 
 /** Gives the data back, or null as long as they are not complete and usable. */
 export function getOperator(settings: Record<string, string | undefined> = process.env): Operator | null {
-  // Phones and address books add invisible marks to a copied number, most of
-  // them for the writing direction. Nobody can see them, so they are dropped.
-  const read = (setting: string) =>
-    settings[setting]?.replace(/[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, '').trim() ?? '';
+  const read = (setting: string) => settings[setting]?.replace(INVISIBLE_MARKS, '').trim() ?? '';
   const name = read('OPERATOR_NAME');
   const address = read('OPERATOR_ADDRESS');
   const phone = read('OPERATOR_PHONE');

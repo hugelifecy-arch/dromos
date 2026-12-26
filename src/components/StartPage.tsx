@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import type { Operator } from '@/lib/config/operator';
 import { APP_NAME } from '@/lib/constants';
+import { CALLBACK_FORM_TEXTS } from '@/lib/content/callback-form';
 import { START_PAGE_TEXTS } from '@/lib/content/start-page';
 import type { Locale } from '@/lib/i18n';
+import LazyCallbackForm from './LazyCallbackForm';
 
 // 48 px high, so that a thumb hits them.
 const HEADER_LINK = 'inline-block py-3 pl-4 text-surface-300 hover:text-white';
@@ -11,11 +13,18 @@ const BUTTON = 'flex flex-1 items-center justify-center text-white font-medium p
 const CARD = 'bg-surface-900 border border-surface-800 rounded-2xl p-6';
 const CARD_HEADING = 'text-lg font-semibold text-white mb-2';
 
+interface StartPageProps {
+  lang: Locale;
+  operator: Operator | null;
+  /** The two buttons lead to a form on this page and no longer to WhatsApp. */
+  callbackForm: boolean;
+}
+
 /**
  * The start page in one language. Without operator data nobody can be reached:
  * the buttons, everything about the visitor's number and the foot are not there.
  */
-export default function StartPage({ lang, operator }: { lang: Locale; operator: Operator | null }) {
+export default function StartPage({ lang, operator, callbackForm }: StartPageProps) {
   const t = START_PAGE_TEXTS[lang];
   const digits = operator?.phone.replace(/\D/g, '');
   const phone = operator && <a href={`tel:+${digits}`} className={TEXT_LINK}>{operator.phone}</a>;
@@ -41,18 +50,21 @@ export default function StartPage({ lang, operator }: { lang: Locale; operator: 
 
           {operator && (
             <>
-              <div className="flex flex-col sm:flex-row gap-3 mb-3">
-                {t.contact.buttons.map(({ label, message }, index) => (
-                  <a
-                    key={label}
-                    href={`https://wa.me/${digits}?text=${encodeURIComponent(message)}`}
-                    className={`${BUTTON} ${index === 0 ? 'bg-brand-600 hover:bg-brand-700' : 'bg-surface-800 hover:bg-surface-700'}`}
-                  >
-                    {label}
-                  </a>
-                ))}
+              <div className={`flex flex-col sm:flex-row gap-3 ${callbackForm ? 'mb-6' : 'mb-3'}`}>
+                {t.contact.buttons.map(({ label, message }, index) => {
+                  const className = `${BUTTON} ${index === 0 ? 'bg-brand-600 hover:bg-brand-700' : 'bg-surface-800 hover:bg-surface-700'}`;
+                  return callbackForm ? (
+                    <button key={label} type="submit" form={`callback-choose-${index === 0 ? 'drive' : 'give'}`} className={className}>
+                      {label}
+                    </button>
+                  ) : (
+                    <a key={label} href={`https://wa.me/${digits}?text=${encodeURIComponent(message)}`} className={className}>
+                      {label}
+                    </a>
+                  );
+                })}
               </div>
-              <p className="mb-6">{t.contact.hint} {phone}</p>
+              {!callbackForm && <p className="mb-6">{t.contact.hint} {phone}</p>}
             </>
           )}
 
@@ -60,7 +72,13 @@ export default function StartPage({ lang, operator }: { lang: Locale; operator: 
           {operator && (
             <>
               <p className="mb-3">{t.contact.facts}</p>
-              <p>{t.contact.note}</p>
+              {callbackForm ? (
+                <div className={`${CARD} text-left mt-6`}>
+                  <LazyCallbackForm lang={lang} texts={CALLBACK_FORM_TEXTS[lang]} note={t.contact.note} phone={phone} />
+                </div>
+              ) : (
+                <p>{t.contact.note}</p>
+              )}
             </>
           )}
         </section>

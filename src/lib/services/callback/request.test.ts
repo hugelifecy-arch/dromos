@@ -72,6 +72,39 @@ test('phone: every usual spelling becomes the international form', () => {
   }
 });
 
+test('phone: invisible marks of a copied number do not matter', () => {
+  // In front, between all letters and at the end.
+  for (const mark of '\u200B\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2060\u2066\u2067\u2068\u2069\uFEFF') {
+    for (const number of ['99123456', '+357 99 123456', '0035799123456', '+357 (0)99 123456']) {
+      const copied = `${mark}${[...number].join(mark)}${mark}`;
+      assert.equal(normalisePhone(copied), '+35799123456', `${number} with U+${mark.charCodeAt(0).toString(16).toUpperCase()}`);
+    }
+    assert.equal(normalisePhone(mark), null);
+  }
+});
+
+test('phone: a zero in brackets directly after the country code is dropped', () => {
+  const spellings: [string, string][] = [
+    ['+44 (0)20 7946 0958', '+442079460958'],
+    ['+44(0)2079460958', '+442079460958'],
+    ['+44 (0) 20 7946 0958', '+442079460958'],
+    ['+44-(0)-20-7946-0958', '+442079460958'],
+    ['0044 (0)20 7946 0958', '+442079460958'],
+    ['(+44) (0)20 7946 0958', '+442079460958'],
+    ['+357 (0)99 123456', '+35799123456'],
+    ['+1 (0)202 555 0123', '+12025550123'],
+  ];
+  for (const [typed, expected] of spellings) {
+    assert.equal(normalisePhone(typed), expected, typed);
+  }
+  // Anywhere else a zero belongs to the number.
+  assert.equal(normalisePhone('+44 20 (0)946 0958'), '+442009460958');
+  assert.equal(normalisePhone('+44 (01)79 460958'), '+440179460958');
+  assert.equal(normalisePhone('+44 020 7946 0958'), '+4402079460958');
+  assert.equal(normalisePhone('99 (0)12345'), '+35799012345');
+  assert.equal(normalisePhone('(0)99 123456'), null);
+});
+
 test('phone: 8 to 15 digits, a number with +357 has exactly 8 more', () => {
   assert.equal(normalisePhone('+1234567'), null);
   assert.equal(normalisePhone('+12345678'), '+12345678');

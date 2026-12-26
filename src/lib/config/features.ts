@@ -31,6 +31,9 @@ export const FEATURES = {
   reports: { on: false, paths: ['/admin/reports'] },
   // These two read tables that the product no longer fills.
   oldTrips: { on: false, paths: ['/admin/rides', '/admin/analytics'] },
+  // The form on the start page and the list of numbers in the office. Before switching it on, apply
+  // database/proposed/callback_requests.sql and fill in the operator data. The steps: docs/runbook.md, §11.
+  callbackForm: { on: false, paths: ['/admin/callbacks'] },
 } satisfies Record<string, { on: boolean; paths: string[] }>;
 
 export type FeatureKey = keyof typeof FEATURES;

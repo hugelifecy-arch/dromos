@@ -5,6 +5,7 @@
 // accept exactly what checkRequest gives back. A change here needs a change
 // there, request.test.ts compares the two.
 
+import { INVISIBLE_MARKS } from '@/lib/constants';
 import { LICENCE_DISTRICTS, type LicenceDistrict } from '@/lib/constants/locations';
 
 // drive: drives a taxi, give: has jobs to give.
@@ -36,8 +37,12 @@ export type CallbackCheck =
 /** Gives the number in international form, or null when it cannot be one. */
 export function normalisePhone(raw: string): string | null {
   const phone = raw
+    .replace(INVISIBLE_MARKS, '')
     // Spaces, dots, hyphens, slashes and brackets do not matter.
-    .replace(/[\s.\-\u2010\u2011/()[\]]/g, '')
+    .replace(/[\s.\-\u2010\u2011/[\]]/g, '')
+    // "+44 (0)20 ...": this zero is only for calls inside the country.
+    .replace(/^(\(?(?:\+|00)[0-9]{1,3}\)?)\(0\)/, '$1')
+    .replace(/[()]/g, '')
     .replace(/^00/, '+')
     // A number in Cyprus without and with its country code.
     .replace(/^[29][0-9]{7}$/, '+357$&')
