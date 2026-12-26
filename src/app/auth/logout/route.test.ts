@@ -48,10 +48,10 @@ beforeEach(() => log.mock.resetCalls());
 const signOut = (cookie?: string) =>
   route.POST(new NextRequest('http://localhost/auth/logout', { method: 'POST', headers: cookie ? { cookie } : {} }));
 
-// The browser goes to the login page and forgets these cookies, and no others.
+// The browser goes to the login page of the site it is on, and forgets these cookies, and no others.
 function assertSignedOut(response: Response, cookies: string[]) {
   assert.equal(response.status, 303);
-  assert.equal(response.headers.get('location'), 'http://localhost/auth/login');
+  assert.equal(response.headers.get('location'), '/auth/login');
   assert.deepEqual(
     response.headers.getSetCookie(),
     cookies.map((name) => `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT`),

@@ -20,8 +20,9 @@ export async function POST(request: NextRequest) {
     console.error('Sign Out: the session was not ended at the sign-in service', error);
   }
 
-  // The browser forgets the session in any case, whatever the sign-in service did
-  const response = NextResponse.redirect(new URL('/auth/login', request.url), 303);
+  // The browser forgets the session in any case, whatever the sign-in service did.
+  // The address has no host: request.url can name another one than the browser uses
+  const response = new NextResponse(null, { status: 303, headers: { location: '/auth/login' } });
   for (const { name } of request.cookies.getAll()) {
     if (name.startsWith('sb-')) response.cookies.delete(name);
   }
