@@ -12,6 +12,7 @@ const OPEN = [
   '/auth/register',
   '/auth/login',
   '/auth/callback',
+  '/auth/logout',
   '/auth/onboarding',
   '/app/rides',
   '/app/post',

@@ -137,7 +137,7 @@ src/
   app/
     page.tsx, en/ - Start page in Greek and English
     pricing/      - Public pricing page
-    auth/         - Login, signup, onboarding, OAuth callback
+    auth/         - Login, signup, sign-out, onboarding, OAuth callback
     app/          - Authenticated driver app (list of legs, post, feed, notifications, profile, …)
     concierge/    - Hotel-tenant portal + embeddable quote widget
     admin/        - Admin dashboard, users, …

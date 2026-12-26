@@ -1,4 +1,5 @@
 import BottomNav from '@/components/ui/BottomNav';
+import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
 import { ToastProvider } from '@/components/ui/Toast';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <ToastProvider>
         {children}
         <BottomNav />
+        <ReloadAfterSignOut />
       </ToastProvider>
     </div>
   );

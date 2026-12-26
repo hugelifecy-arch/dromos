@@ -148,6 +148,12 @@ export default function OnboardingPage() {
             {loading ? 'Saving...' : 'Get Started'}
           </button>
         </form>
+
+        <form action="/auth/logout" method="post" className="mt-4 text-center">
+          <button type="submit" className="px-4 py-2 text-sm text-surface-400 hover:text-white transition-colors">
+            Sign Out
+          </button>
+        </form>
       </div>
     </div>
   );

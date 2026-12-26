@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 import { isOn } from '@/lib/config/features';
+import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
 import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2 } from 'lucide-react';
 
 const adminNav = [
@@ -62,6 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Main content */}
       <main className="flex-1 overflow-auto pb-16 md:pb-0">{children}</main>
+      <ReloadAfterSignOut />
     </div>
   );
 }

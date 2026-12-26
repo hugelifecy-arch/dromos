@@ -23,6 +23,12 @@ const nextConfig = {
           { key: 'X-Frame-Options', value: 'ALLOWALL' },
         ],
       },
+      // The browser stores no page for people who are signed in, so after
+      // Sign Out the Back button has to ask the server again.
+      ...['/app/:path*', '/admin/:path*', '/auth/onboarding'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
+      })),
     ];
   },
 };

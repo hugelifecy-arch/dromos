@@ -105,6 +105,12 @@ test('an open server address passes at once with its body', async () => {
   assert.equal(await message.text(), 'From=1&Body=Hello');
 });
 
+test('Sign Out passes at once, nothing renews the session on the way', async () => {
+  withoutSettings();
+  const response = await middleware(request('/auth/logout', { method: 'POST', headers: signedIn() }));
+  assert.deepEqual([...response.headers], [['x-middleware-next', '1']]);
+});
+
 test('a visitor on the list goes to the login', async (t) => {
   await startSupabase(t);
   assert.equal(redirectTarget(await middleware(request('/app/rides'))), '/auth/login');

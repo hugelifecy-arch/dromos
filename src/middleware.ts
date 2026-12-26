@@ -16,8 +16,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(new URL('/_switched-off', request.url));
   }
 
-  // The open server addresses do their own checks
-  if (pathname.startsWith('/api')) {
+  // The open server addresses do their own checks. Sign Out ends the session: nothing may renew it on the way
+  if (pathname.startsWith('/api') || pathname === '/auth/logout') {
     return NextResponse.next();
   }
 
