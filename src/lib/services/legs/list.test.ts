@@ -105,11 +105,14 @@ test('it gives back the list with "Driver" as name when only the names cannot be
 
 test('text is searched as it is written, without the spaces around it', async (t) => {
   const { requests, list } = await startDatabase(t, {});
+  const text = '100%_*.(St. George) \\ [a]';
+  const asWritten = 'imatch.100%_\\*\\.\\(St\\. George\\) \\\\ \\[a\\]';
   await list({ from: 'Paphos ', to: ' ' });
-  await list({ to: '100%_*.(St. George) \\ [a]' });
+  await list({ from: text, to: text });
   assert.equal(requests[0].origin, 'imatch.Paphos');
   assert.equal(requests[0].destination, undefined);
-  assert.equal(requests[1].destination, 'imatch.100%_\\*\\.\\(St\\. George\\) \\\\ \\[a\\]');
+  assert.equal(requests[1].origin, asWritten);
+  assert.equal(requests[1].destination, asWritten);
 });
 
 test('a day goes from midnight to midnight on the clock of the phone, also when the clock changes', async (t) => {
