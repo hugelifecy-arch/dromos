@@ -166,8 +166,8 @@ test('failure: the address or the public key of the database is missing or wrong
   }
 });
 
-test('failure: no answer, or only the beginning of one, within eight seconds', async (t) => {
-  // The test does not wait that long: it notes the limit and makes it short.
+test('failure: no answer, or only the beginning of one, within eight seconds', { timeout: 10_000 }, async (t) => {
+  // The test does not wait that long: it notes the limit and makes it short. Without a limit it fails after ten seconds.
   const limits: number[] = [];
   const timeout = AbortSignal.timeout.bind(AbortSignal);
   t.mock.method(AbortSignal, 'timeout', (limit: number) => {
