@@ -1,0 +1,67 @@
+# DROMOS, encrypted copy of database and documents every night at a second company. Belongs to 12-INFRASTRUCTURE.md, chapter 9.2 (OPS-06).
+# Place: .github/workflows/backup.yml in a separate PRIVATE repository, together with 12-copy-extras.sql, 12-copy-numbers.sql and
+# 12-restore.sh in its top folder. Not in the repository of the app.
+# State on 25 December 2026: NOT part of the product yet and never run at GitHub, because it needs real accounts. The file is valid YAML.
+# Its shell steps ran on a local copy, with the dump scripts that "supabase db dump" of version 3.8.0 prints, and with folders instead
+# of the two storage companies. The line that copies all files also ran with rclone 1.60.1 against a local test store with three folders. Keep the line "shell: bash": without it the run went on after a failed packing
+# and would have reported an empty archive as a success.
+# Needed: secrets BACKUP_DB_URL (connection "Session pooler") and RCLONE_CONFIG_FILES (access to two stores: "files", the whole file store of Supabase, and "backup", the second company),
+# variable BACKUP_PUBLIC_KEY (public half of the key made with age-keygen).
+# Leave out the last step until the run log exists (12-timers.sql). After the change to the new listing model the check looks for
+# "listings" instead of "empty_legs".
+name: nightly backup
+on:
+  schedule:
+    - cron: "17 1 * * *" # 01:17 UTC, 03:17 or 04:17 in Cyprus
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash # important: with this line the run also stops when a part of a pipe "|" fails
+    env:
+      DB_URL: ${{ secrets.BACKUP_DB_URL }}
+      PUBLIC_KEY: ${{ vars.BACKUP_PUBLIC_KEY }}
+      RCLONE_CONFIG_FILES: ${{ secrets.RCLONE_CONFIG_FILES }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - run: sudo apt-get update && sudo apt-get install -y age rclone postgresql-client
+      - name: Dump roles, structure, data and the list of applied migrations
+        run: |
+          mkdir -p out
+          supabase db dump --remote="$DB_URL" -f out/roles.sql --role-only
+          supabase db dump --remote="$DB_URL" -f out/schema.sql
+          supabase db dump --remote="$DB_URL" -f out/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          supabase db dump --remote="$DB_URL" -f out/history_schema.sql --schema supabase_migrations
+          supabase db dump --remote="$DB_URL" -f out/history_data.sql --use-copy --data-only --schema supabase_migrations
+      - name: What the dump leaves out, and the control numbers for the restore
+        run: |
+          psql "$DB_URL" -qAt -v ON_ERROR_STOP=1 -f 12-copy-extras.sql > out/extras.sql
+          psql "$DB_URL" -qAt -F ': ' -v ON_ERROR_STOP=1 -f 12-copy-numbers.sql > out/numbers.txt
+          cp 12-copy-numbers.sql out/numbers.sql
+      - name: The copy really contains the listings, the accounts, the step at sign-up and the file rules
+        run: |
+          grep -Eq 'CREATE TABLE.*empty_legs' out/schema.sql
+          grep -Eq '^COPY.*auth.*users' out/data.sql
+          grep -Eq '^CREATE TRIGGER.* ON auth.users ' out/extras.sql
+          grep -Eq '^create policy .* on storage.objects ' out/extras.sql
+      - name: Copy the documents, encrypt everything, send it to the second provider
+        run: |
+          umask 077
+          printf '%s' "$RCLONE_CONFIG_FILES" > rclone.conf
+          rclone --config rclone.conf copy files: out/files # every folder of the file store
+          name="dromos-$(date -u +%F).tar.gz.age"
+          tar -C out -cz . | age -r "$PUBLIC_KEY" > "$name"
+          rclone --config rclone.conf copyto "$name" "backup:dromos/daily/$name"
+      - name: Write the success into the run log (section 12.3)
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 \
+            -c "insert into public.job_runs (job, ok, note) values ('night_backup', true, 'copy sent to the second provider')"

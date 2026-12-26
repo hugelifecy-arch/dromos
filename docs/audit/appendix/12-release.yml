@@ -1,0 +1,73 @@
+# DROMOS, the release button. Belongs to 12-INFRASTRUCTURE.md, chapter 4.4 (finding OPS-01).
+# Place in the repository: .github/workflows/release.yml
+# State on 24 December 2026: NOT part of the product yet and never run. The file is valid YAML and its shell steps are valid. The commands
+# of Supabase and Vercel were compared with the official documentation.
+# Needed at GitHub: an environment "production", open for main only, with five secrets (SUPABASE_ACCESS_TOKEN, PRODUCTION_DB_PASSWORD,
+# VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) and two variables (PRODUCTION_PROJECT_REF, PRODUCTION_URL).
+# In a public repository also enter yourself under "required reviewers" of this environment. In a private one your approval of the
+# pull request takes its place.
+# Do not run steps 2 and 4 against production before the repository has one proven starting file (OPS-02).
+name: release to production
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type RELEASE to publish the newest state of main
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'RELEASE'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SUPABASE_ENV: production
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      SITE: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - name: 1. The checks of exactly this commit are green
+        run: |
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          test "$n" -ge 1
+      - name: 2. List the database changes, change nothing
+        run: supabase db push --dry-run --remote="$PROJECT_REF"
+      - name: 3. Build the new version, still invisible
+        run: |
+          npm install --global vercel@69.10.0
+          url=$(vercel deploy --prod --skip-domain --yes --env GIT_COMMIT="$GITHUB_SHA")
+          echo "NEW_VERSION=$url" >> "$GITHUB_ENV"
+      - name: 4. Change the database
+        run: supabase db push --yes --remote="$PROJECT_REF"
+      - name: 5. Switch the public address to the new version
+        run: vercel promote "$NEW_VERSION" --yes
+      - name: 6. The new version answers and names its commit
+        run: |
+          for i in $(seq 1 20); do
+            got=$(curl -fsS "$SITE/api/health" | jq -r .commit || true)
+            if [ "$got" = "$GITHUB_SHA" ]; then echo "live"; exit 0; fi
+            sleep 6
+          done
+          echo "Not live. Go back with: vercel rollback"
+          exit 1

@@ -1,0 +1,87 @@
+# DROMOS, automatic checks for every proposed change. Belongs to 12-INFRASTRUCTURE.md, chapter 4.3 (findings OPS-01, OPS-03, QA-03).
+# Place in the repository: .github/workflows/ci.yml (the release button looks for exactly this name).
+# State on 24 December 2026: NOT part of the product yet and never run at GitHub. The file is valid YAML and its shell steps are valid.
+# The commands for types, unit tests, packages and build were run by hand in a local copy. The job "database" was written after the
+# official documentation; its commands were compared with the help texts of the Supabase program, version 3.8.0.
+# Before it can be green, eight parts must exist: see 12-SETUP-STEPS.md, part 6. Start with the job "code" and add "database" later.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  code:
+    name: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type check of the application
+        run: npx tsc --noEmit
+      - name: Type check of the test files
+        run: npx tsc --noEmit -p tsconfig.tests.json
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Packages with known weaknesses
+        run: npm audit --omit=dev --audit-level=high
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: not-a-real-key
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+
+  database:
+    name: database and journeys
+    needs: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - run: npm ci
+      - name: Migration check, every file on an empty database
+        run: supabase start
+      - name: The described database equals the real one
+        run: |
+          supabase gen types typescript > src/types/database.ts
+          git diff --exit-code src/types/database.ts
+      - name: Errors in database functions
+        run: supabase db lint --level error --fail-on error
+      - name: Access rule tests
+        run: supabase test db
+      - name: Connect the app to the local copy, add synthetic accounts
+        run: node scripts/local-env.mjs && node scripts/seed-test-data.mjs
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: First suite and accessibility
+        run: npx playwright test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

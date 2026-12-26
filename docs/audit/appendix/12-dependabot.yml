@@ -1,0 +1,19 @@
+# DROMOS, weekly update proposals for packages. Belongs to 12-INFRASTRUCTURE.md, chapter 4.2 (finding OPS-13).
+# Place in the repository: .github/dependabot.yml
+# State on 24 December 2026: valid YAML, never run at GitHub. It is NOT part of the product yet.
+# First do the round of updates as one tested change and close the four old proposals. Then add this file.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Nicosia
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
