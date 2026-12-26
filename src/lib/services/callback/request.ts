@@ -41,7 +41,7 @@ export function normalisePhone(raw: string): string | null {
     // Spaces, dots, hyphens, slashes and brackets do not matter.
     .replace(/[\s.\-\u2010\u2011/[\]]/g, '')
     // "+44 (0)20 ...": this zero is only for calls inside the country.
-    .replace(/^(\(?(?:\+|00)[0-9]{1,3}\)?)\(0\)/, '$1')
+    .replace(/^([()]*(?:\+|00)[()]*[0-9]{1,3}[()]*)\(0\)/, '$1')
     .replace(/[()]/g, '')
     .replace(/^00/, '+')
     // A number in Cyprus without and with its country code.
