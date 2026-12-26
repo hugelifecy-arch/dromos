@@ -95,6 +95,16 @@ export default function RidesPage() {
   };
 
   const count = typeof answer === 'string' ? 0 : answer.legs.length;
+  const status =
+    answer === 'loading'
+      ? 'Loading available legs...'
+      : answer === 'failed'
+      ? 'The list could not be loaded'
+      : count > 0
+      ? `${count} leg${count !== 1 ? 's' : ''} available`
+      : answer.filtered
+      ? 'No leg matches your filters'
+      : 'No open legs right now';
 
   return (
     <div className="max-w-lg mx-auto">
@@ -103,9 +113,9 @@ export default function RidesPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white">Available Legs</h1>
-            {count > 0 && (
-              <p className="text-xs text-surface-400 mt-1">{count} leg{count !== 1 ? 's' : ''} available</p>
-            )}
+            {/* Always in place, so that a screen reader says every change. Only the number of legs is visible here,
+                the other sentences stand below in the place of the list */}
+            <p role="status" className={count > 0 ? 'text-xs text-surface-400 mt-1' : 'sr-only'}>{status}</p>
           </div>
           <Link href={ROUTES.notifications} aria-label="Notifications" className="p-1.5 text-surface-400 hover:text-white transition-colors relative">
             <Bell className="w-5 h-5" />
@@ -183,11 +193,11 @@ export default function RidesPage() {
       {answer === 'loading' ? (
         <div className="p-8 text-center text-surface-400">
           <Clock className="w-12 h-12 mx-auto mb-3 opacity-50 animate-spin" />
-          <p className="text-sm">Loading available legs...</p>
+          <p className="text-sm">{status}</p>
         </div>
       ) : answer === 'failed' ? (
         <div className="p-8 text-center">
-          <p className="text-lg text-white mb-1">The list could not be loaded</p>
+          <p className="text-lg text-white mb-1">{status}</p>
           <p className="text-sm text-surface-400">Check your connection and try again.</p>
           <button onClick={tryAgain} className={BUTTON}>
             Try again
@@ -201,14 +211,14 @@ export default function RidesPage() {
         </div>
       ) : answer.filtered ? (
         <div className="p-8 text-center">
-          <p className="text-lg text-white mb-1">No leg matches your filters</p>
+          <p className="text-lg text-white mb-1">{status}</p>
           <button onClick={clearFilters} className={BUTTON}>
             Clear filters
           </button>
         </div>
       ) : (
         <div className="p-8 text-center">
-          <p className="text-lg text-white mb-1">No open legs right now</p>
+          <p className="text-lg text-white mb-1">{status}</p>
           <Link href={`${ROUTES.post}?tab=leg`} prefetch className="inline-block py-2 text-sm text-brand-400 hover:underline">
             Do you drive back empty? Post your leg.
           </Link>
