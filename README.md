@@ -152,6 +152,8 @@ src/
   middleware.ts   - Login check, "not found" for what is switched off
 supabase/
   migrations/     - Database schema (001 to 017)
+database/
+  proposed/       - Database changes that wait for a decision, not applied
 docs/             - Strategy, spec, runbook, audit, supporting briefs
 ```
 
