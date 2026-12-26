@@ -98,8 +98,7 @@ export default async function NotificationsPage() {
         {(!notifications || notifications.length === 0) && (
           <div className="p-8 text-center text-surface-500">
             <Bell className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p className="text-lg mb-1">No notifications yet</p>
-            <p className="text-sm">News about your account will appear here.</p>
+            <p className="text-lg">No notifications yet</p>
           </div>
         )}
       </div>
