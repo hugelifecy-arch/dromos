@@ -439,6 +439,7 @@ follows the reason, for example:
 | `busy, too many requests came in` | The brake of the database is on. It ends by itself |
 | `answer 404, code PGRST202` | The function is not in the database, see step 3 |
 | `no usable answer, TimeoutError` | The database gave no answer within eight seconds |
+| `no usable answer, TypeError` | The database cannot be reached, or the connection broke |
 
 **To switch it off again:** call or delete the numbers first, because the list
 goes together with the form. Then undo step 6 and deploy. What is still in

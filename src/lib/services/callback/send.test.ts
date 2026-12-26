@@ -133,7 +133,7 @@ const failures: [string, Answer, RegExp][] = [
   ['the database refuses a value', json(400, { code: '22023', message: 'wrong value: name', details: REPEATED, hint: null }), /400.*22023/],
   ['a page instead of data', (response) => response.end(`<p>${REPEATED}</p>`), /no .*answer/],
   ['an answer that nobody knows', json(200, null), /200/],
-  ['the connection breaks', (response) => response.destroy(), /no .*answer/],
+  ['the connection breaks', (response) => response.destroy(), /no .*answer.*TypeError/],
 ];
 for (const [name, answer, kind] of failures) {
   test(`failure: ${name}`, async (t) => {
@@ -148,7 +148,7 @@ test('failure: no connection', async (t) => {
   const { stop, log } = await start(t);
   stop();
   assert.deepEqual(await sendCallback(form(), SHOWN), FAILED);
-  assertLogged(log(), /no .*answer/);
+  assertLogged(log(), /no .*answer.*TypeError/);
 });
 
 test('failure: the address or the public key of the database is missing or wrong', async (t) => {
