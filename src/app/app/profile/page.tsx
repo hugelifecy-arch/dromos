@@ -3,7 +3,7 @@ export const metadata = { title: 'Profile' };
 
 import { createClient } from '@/lib/supabase-server';
 import { redirect } from 'next/navigation';
-import { Star, Car, Calendar, Settings, LogOut, TrendingUp, ChevronDown, Users, Plane, Map, Crown, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Car, Calendar, Settings, LogOut, TrendingUp, Users, Plane, Map, Crown, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { format } from 'date-fns';
 import { AVATAR_PLACEHOLDER } from '@/lib/constants';
 import { isOn } from '@/lib/config/features';
@@ -80,15 +80,7 @@ export default async function ProfilePage() {
         )}
 
         {/* Stats */}
-        <div className="grid grid-cols-4 gap-3 mt-6">
-          <div>
-            <p className="text-xl font-bold text-white">{profile.total_rides}</p>
-            <p className="text-xs text-surface-500">Sold</p>
-          </div>
-          <div>
-            <p className="text-xl font-bold text-white">{profile.total_drives}</p>
-            <p className="text-xs text-surface-500">Bought</p>
-          </div>
+        <div className="grid grid-cols-2 gap-3 mt-6">
           <Link href={`/app/driver/${user.id}`} className="hover:bg-surface-800/50 rounded-lg p-1 transition-colors">
             <p className="text-xl font-bold text-white">{profile.followers_count || 0}</p>
             <p className="text-xs text-surface-500">Followers</p>
@@ -112,17 +104,6 @@ export default async function ProfilePage() {
           <Calendar className="w-4 h-4 text-surface-500" />
           Member since {format(new Date(profile.created_at), 'MMMM yyyy')}
         </div>
-      </div>
-
-      {/* Pro features placeholder */}
-      <div className="p-4 border-b border-surface-800">
-        <button className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-900 transition-colors">
-          <span className="text-surface-300 text-sm">Pro features</span>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-surface-500">coming soon</span>
-            <ChevronDown className="w-4 h-4 text-surface-500" />
-          </div>
-        </button>
       </div>
 
       {/* Verification CTA — visible top-of-list when the user is not yet

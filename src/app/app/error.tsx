@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { startTransition, useEffect } from 'react';
 import { AlertTriangle, RefreshCw, Car } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AFTER_LOGIN } from '@/lib/constants';
 
 export default function AppError({
@@ -12,9 +13,19 @@ export default function AppError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+
   useEffect(() => {
     console.error('App error:', error);
   }, [error]);
+
+  // reset() alone would draw the failed answer of the server again
+  function retry() {
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+  }
 
   return (
     <div className="max-w-lg mx-auto flex items-center justify-center min-h-[60vh] px-4">
@@ -24,11 +35,11 @@ export default function AppError({
         </div>
         <h2 className="text-lg font-bold text-white mb-2">Something went wrong</h2>
         <p className="text-sm text-surface-400 mb-6">
-          {error.message || 'An unexpected error occurred.'}
+          Try again. If it happens again, open the list of legs.
         </p>
         <div className="flex items-center justify-center gap-3">
           <button
-            onClick={reset}
+            onClick={retry}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-colors text-sm"
           >
             <RefreshCw className="w-4 h-4" />

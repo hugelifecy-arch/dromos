@@ -2,10 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase-server';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Star, Car, Calendar, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Star, Car, Calendar, MapPin } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { AVATAR_PLACEHOLDER, ROUTES } from '@/lib/constants';
-import { isOn } from '@/lib/config/features';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import FollowButton from '@/components/feed/FollowButton';
 import LikeButton from '@/components/feed/LikeButton';
@@ -108,15 +107,7 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
         {profile.bio && <p className="text-surface-400 text-sm mb-4">{profile.bio}</p>}
 
         {/* Stats */}
-        <div className="grid grid-cols-4 gap-3 mb-4">
-          <div>
-            <p className="text-lg font-bold text-white">{profile.total_rides}</p>
-            <p className="text-[10px] text-surface-500">Sold</p>
-          </div>
-          <div>
-            <p className="text-lg font-bold text-white">{profile.total_drives}</p>
-            <p className="text-[10px] text-surface-500">Bought</p>
-          </div>
+        <div className="grid grid-cols-2 gap-3 mb-4">
           <div>
             <p className="text-lg font-bold text-white">{profile.followers_count || 0}</p>
             <p className="text-[10px] text-surface-500">Followers</p>
@@ -127,25 +118,15 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* Action buttons */}
         {!isOwnProfile && user && (
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex justify-center">
             <FollowButton targetUserId={id} initialFollowing={isFollowing} />
-            {isOn('chat') && (
-              <Link
-                href={`/app/messages?new=${id}`}
-                className="flex items-center gap-1.5 px-4 py-2 border border-surface-600 text-surface-300 rounded-xl text-sm font-medium hover:border-surface-500 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Message
-              </Link>
-            )}
           </div>
         )}
 
         {isOwnProfile && (
           <Link href="/app/profile" className="text-sm text-brand-400 hover:underline">
-            Edit your profile
+            To my profile
           </Link>
         )}
       </div>

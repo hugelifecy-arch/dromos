@@ -11,8 +11,8 @@ export default function ProfileLoading() {
             <Skeleton className="h-3 w-24" />
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-3">
-          {[1,2,3,4].map(i => (
+        <div className="grid grid-cols-2 gap-3">
+          {[1,2].map(i => (
             <Skeleton key={i} className="h-16 rounded-2xl" />
           ))}
         </div>

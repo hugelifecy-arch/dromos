@@ -51,7 +51,6 @@ export default function DriverVerificationPage() {
     vehicle_colour: '',
     vehicle_seats: 4,
     wheelchair_accessible: false,
-    language_preference: 'el' as 'en' | 'el' | 'tr',
   });
 
   useEffect(() => {
@@ -112,7 +111,6 @@ export default function DriverVerificationPage() {
           vehicle_colour: form.vehicle_colour.trim() || null,
           vehicle_seats: form.vehicle_seats,
           wheelchair_accessible: form.wheelchair_accessible,
-          language_preference: form.language_preference,
         }),
       });
       const body = await res.json();
@@ -313,22 +311,6 @@ export default function DriverVerificationPage() {
                   />
                   <span className="text-sm text-surface-200">Wheelchair accessible</span>
                 </label>
-              </section>
-
-              <section className="space-y-3">
-                <h2 className="text-sm font-semibold text-white">Preferences</h2>
-                <div>
-                  <label className="block text-xs text-surface-400 mb-1">Language</label>
-                  <select
-                    value={form.language_preference}
-                    onChange={(e) => setForm({ ...form, language_preference: e.target.value as typeof form.language_preference })}
-                    className="w-full bg-surface-900 border border-surface-800 rounded-xl px-3 py-2.5 text-white text-sm"
-                  >
-                    <option value="el">Ελληνικά</option>
-                    <option value="en">English</option>
-                    <option value="tr">Türkçe</option>
-                  </select>
-                </div>
               </section>
 
               <div className="rounded-xl border border-surface-800 bg-surface-900 p-3 text-xs text-surface-400 space-y-1">

@@ -41,10 +41,9 @@ export default function OnboardingPage() {
       updates.car_plate = form.car_plate;
     }
 
-    await supabase.from('profiles').update(updates).eq('id', user.id);
-
-    // Create free subscription record
-    await supabase.from('subscriptions').insert({ user_id: user.id, tier: 'free' });
+    const { data: saved } = await supabase.from('profiles').update(updates).eq('id', user.id).select('id');
+    // An account without a profile row gets one here
+    if (!saved?.length) await supabase.from('profiles').insert({ id: user.id, email: user.email, ...updates });
 
     router.push(AFTER_LOGIN);
   }

@@ -22,7 +22,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
   let dbQuery = supabase
     .from('profiles')
-    .select('id, full_name, email, avatar_url, is_driver, is_verified, rating_avg, total_rides, total_drives, created_at', { count: 'exact' })
+    .select('id, full_name, email, avatar_url, is_driver, is_verified, rating_avg, created_at', { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(offset, offset + perPage - 1);
 
@@ -85,8 +85,6 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                 <th className="px-4 py-3 font-medium">User</th>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium">Rating</th>
-                <th className="px-4 py-3 font-medium">Rides</th>
-                <th className="px-4 py-3 font-medium">Drives</th>
                 <th className="px-4 py-3 font-medium">Joined</th>
               </tr>
             </thead>
@@ -122,8 +120,6 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                   <td className="px-4 py-3 text-surface-400">
                     {user.rating_avg > 0 ? `${Number(user.rating_avg).toFixed(1)} \u2605` : '\u2014'}
                   </td>
-                  <td className="px-4 py-3 text-surface-400">{user.total_rides}</td>
-                  <td className="px-4 py-3 text-surface-400">{user.total_drives}</td>
                   <td className="px-4 py-3 text-surface-500 text-xs">
                     {new Date(user.created_at).toLocaleDateString()}
                   </td>
@@ -131,7 +127,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
               ))}
               {(!users || users.length === 0) && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-surface-500">No users found</td>
+                  <td colSpan={4} className="px-4 py-8 text-center text-surface-500">No users found</td>
                 </tr>
               )}
             </tbody>

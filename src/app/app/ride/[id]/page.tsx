@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase-server';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, Clock, Users, Star, Luggage, MessageCircle, UserPlus, ArrowRightLeft } from 'lucide-react';
+import { ArrowLeft, Clock, Users, Star, Luggage, UserPlus, ArrowRightLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { AVATAR_PLACEHOLDER } from '@/lib/constants';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
@@ -36,11 +36,6 @@ async function claimLeg(legId: string, userId: string) {
       claimed_at: new Date().toISOString(),
     })
     .eq('id', legId);
-}
-
-async function editLeg(legId: string) {
-  'use server';
-  // Placeholder for edit action
 }
 
 async function cancelLeg(legId: string) {
@@ -268,12 +263,6 @@ export default async function LegDetailPage({ params }: { params: Promise<{ id: 
             )}
           </div>
         </div>
-        {!isSeller && (
-          <button className="w-full mt-3 flex items-center justify-center gap-2 bg-surface-800 hover:bg-surface-700 text-white font-medium py-2.5 rounded-xl transition-colors text-sm">
-            <MessageCircle className="w-4 h-4" />
-            Message Seller
-          </button>
-        )}
       </div>
 
       {/* Notes */}
@@ -312,24 +301,17 @@ export default async function LegDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Seller viewing own open leg */}
         {isSeller && isOpen && (
-          <div className="flex gap-3">
+          <form action={async () => {
+            'use server';
+            await cancelLeg(id);
+          }}>
             <button
-              className="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-medium py-3 rounded-xl transition-colors"
+              type="submit"
+              className="w-full bg-surface-800 hover:bg-surface-700 text-white font-medium py-3 rounded-xl transition-colors"
             >
-              Edit
+              Cancel
             </button>
-            <form action={async () => {
-              'use server';
-              await cancelLeg(id);
-            }} className="flex-1">
-              <button
-                type="submit"
-                className="w-full bg-surface-800 hover:bg-surface-700 text-white font-medium py-3 rounded-xl transition-colors"
-              >
-                Cancel
-              </button>
-            </form>
-          </div>
+          </form>
         )}
 
         {/* Seller viewing claimed leg */}
