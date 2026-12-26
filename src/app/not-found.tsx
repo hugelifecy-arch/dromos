@@ -11,8 +11,11 @@ export default function NotFound() {
           <MapPinOff className="w-8 h-8 text-surface-500" />
         </div>
         <h2 className="text-xl font-bold text-white mb-2">Page not found</h2>
-        <p className="text-sm text-surface-400 mb-6">
+        <p className="text-sm text-surface-400 mb-2">
           This page does not exist, or it is not open yet.
+        </p>
+        <p lang="el" className="text-sm text-surface-400 mb-6">
+          Η σελίδα δεν υπάρχει ή δεν έχει ανοίξει ακόμα.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link

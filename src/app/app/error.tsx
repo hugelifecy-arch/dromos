@@ -45,8 +45,10 @@ export default function AppError({
             <RefreshCw className="w-4 h-4" />
             Retry
           </button>
+          {/* When the list itself failed, its address is open already, so the link has to try again as well */}
           <Link
             href={AFTER_LOGIN}
+            onClick={retry}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-surface-800 hover:bg-surface-700 text-surface-300 font-medium rounded-xl transition-colors text-sm"
           >
             <Car className="w-4 h-4" />
