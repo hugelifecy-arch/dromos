@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { FEATURES, isOn, isSwitchedOff, type FeatureKey } from './features';
-import { AFTER_LOGIN, ROUTES } from '../constants';
+import { AFTER_LOGIN, ROUTES, SITE_URL } from '../constants';
 
 type Problem = 'does not exist' | 'is switched off';
 
@@ -64,7 +64,9 @@ function textOf(node: ts.Node): string | null {
     const [left, right] = [textOf(node.left), textOf(node.right)];
     return left === null && right === null ? null : (left ?? '*') + (right ?? '*');
   }
-  if (ts.isPropertyAccessExpression(node) && node.expression.getText() === 'ROUTES') return ROUTES[node.name.text as keyof typeof ROUTES];
+  if (ts.isPropertyAccessExpression(node) && node.expression.getText() === 'ROUTES') {
+    return ROUTES[node.name.text as keyof typeof ROUTES] ?? `/ROUTES.${node.name.text}`; // an unknown name is a fault too
+  }
   return ts.isIdentifier(node) && node.text === 'AFTER_LOGIN' ? AFTER_LOGIN : null;
 }
 
@@ -76,7 +78,7 @@ function isTarget(node: ts.Node): boolean {
   if (ts.isParenthesizedExpression(parent) || ts.isJsxExpression(parent) || ts.isAsExpression(parent)) return isTarget(parent);
   if (ts.isConditionalExpression(parent)) return node !== parent.condition && isTarget(parent);
   if (ts.isNewExpression(parent)) return parent.expression.getText() === 'URL' && node === parent.arguments?.[0] && isTarget(parent);
-  if (ts.isJsxAttribute(parent) || ts.isPropertyAssignment(parent)) return /^(href|action|formAction)$/.test(parent.name.getText());
+  if (ts.isJsxAttribute(parent) || ts.isPropertyAssignment(parent)) return /^(href|action|formAction|location)$/.test(parent.name.getText());
   if (ts.isCallExpression(parent)) return node === parent.arguments[0] && CALLS.test(parent.expression.getText());
   if (!ts.isBinaryExpression(parent) || node !== parent.right) return false;
   return isOperation(parent, ts.SyntaxKind.EqualsToken) ? /(^|\.)location(\.href)?$/.test(parent.left.getText()) : isTarget(parent);
@@ -87,8 +89,9 @@ const isCompared = ({ parent }: ts.Node) =>
   (ts.isCallExpression(parent) && /\.startsWith$/.test(parent.expression.getText())) ||
   (ts.isBinaryExpression(parent) && /^[!=]==$/.test(parent.operatorToken.getText()));
 
-// Every word that starts with a slash, also after an unknown beginning such as `${APP_URL}`.
-function addressesIn(text: string, target: boolean): string[] {
+// Every word that starts with a slash, also after an unknown beginning such as `${APP_URL}` or our own web address.
+function addressesIn(written: string, target: boolean): string[] {
+  const text = written.replaceAll(`${SITE_URL}/`, '*/');
   if (/^(https?|mailto|tel):/.test(text)) return [];
   if (text === '/' || (target && !/^\*[^/]/.test(text))) return [text];
   return text.split(/\s+/).filter((word) => /^\*?\/[a-z_]/i.test(word));
@@ -149,6 +152,7 @@ const faultsInPiece = (code: string) => faultsIn('app/app/rides/page.tsx', code)
 test('the reader finds a wrong address in every place where one can stand', () => {
   for (const code of [
     `<Link href="/app/nothing" />`,
+    `<Link href={ROUTES.nothing} />`,
     `<a href={ready ? '/app/rides' : '/app/nothing?tab=leg'} />`,
     `<a href="#" />`,
     `<form action="/app/nothing" method="post" />`,
@@ -162,9 +166,11 @@ test('the reader finds a wrong address in every place where one can stand', () =
     `router.prefetch('/app/nothing#top')`,
     `redirect('/app/driver')`,
     `NextResponse.redirect(new URL('/app/nothing', request.url))`,
+    `new NextResponse(null, { headers: { location: 'app/nothing' } })`,
     `window.location.href = '/app/nothing'`,
     `window.location.assign('/app/rides/' + id)`,
     'const text = `Your leg is online: ${appUrl}/app/nothing/${id}`',
+    `const text = 'Your leg is online: ${SITE_URL}/app/nothing'`,
   ]) {
     assert.equal(faultsInPiece(`\n${code};`).length, 1, code);
     assert.match(faultsInPiece(`\n${code};`)[0], /^src\/app\/app\/rides\/page\.tsx:2 \S+ does not exist$/);
