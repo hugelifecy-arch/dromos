@@ -11,6 +11,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import OnboardingPage from './page';
 
 const USER = { id: '00000000-0000-4000-8000-000000000001', email: 'driver@example.test' };
+const FORM = {
+  full_name: 'Test Example',
+  phone: '+357 99 123456',
+  bio: 'Larnaca',
+  is_driver: true,
+  car_make: 'Toyota',
+  car_model: 'Yaris',
+  car_color: 'White',
+  car_plate: 'ABC123',
+};
 type Answer = readonly [status: number, content?: object];
 
 // What the sign-in library expects of a browser. A channel to other tabs would keep the test running.
@@ -33,10 +43,12 @@ test('the tap on "Get Started"', async (t) => {
   // Status and content of every answer. The data interface has one for an update and one for an insert.
   let signInService: Answer;
   let dataInterface: Record<string, Answer | null>;
-  let asked: string[];
-  const server = createServer((request, response) => {
+  let asked: { method: string; address: string; body: unknown }[];
+  const server = createServer(async (request, response) => {
+    let body = '';
+    for await (const part of request) body += part;
     const forSignIn = request.url!.startsWith('/auth/v1/');
-    if (!forSignIn) asked.push(request.method!);
+    if (!forSignIn) asked.push({ method: request.method!, address: request.url!, body: JSON.parse(body) });
     const [status, content] = (forSignIn ? signInService : dataInterface[request.method!]) ?? [500];
     response.writeHead(status, { 'content-type': 'application/json' });
     response.end(content && JSON.stringify(content));
@@ -83,11 +95,16 @@ test('the tap on "Get Started"', async (t) => {
       const expires_at = Math.round(Date.now() / 1000) + minutesLeft * 60;
       document.cookie = `sb-127-auth-token=${encodeURIComponent(JSON.stringify({ ...session, expires_in: 3600, expires_at }))}`;
       show();
+      // What the driver types
+      state[state.findIndex((value) => typeof value === 'object')] = FORM;
+      show();
       await submit({ preventDefault() {} });
 
       const page = show();
       assert.deepEqual(goesTo, address ? [address] : []);
-      assert.deepEqual(asked, [update && 'PATCH', insert && 'POST'].filter(Boolean));
+      const change = { method: 'PATCH', address: `/rest/v1/profiles?id=eq.${USER.id}&select=id`, body: FORM };
+      const added = { method: 'POST', address: '/rest/v1/profiles', body: { id: USER.id, email: USER.email, ...FORM } };
+      assert.deepEqual(asked, [update && change, insert && added].filter(Boolean));
       assert.equal(page.includes('That did not work. Please try again.'), !address);
       // The button works again, or stays locked while the next page opens
       assert.equal(page.includes('>Get Started</button>'), !address);
