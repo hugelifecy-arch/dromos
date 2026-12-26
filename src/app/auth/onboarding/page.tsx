@@ -157,7 +157,7 @@ export default function OnboardingPage() {
                   value={form.car_plate}
                   onChange={(e) => setForm({ ...form, car_plate: e.target.value })}
                   className="bg-surface-800 border border-surface-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  placeholder="Plate (e.g. ABC-1234)"
+                  placeholder="Plate (e.g. ABC123)"
                 />
               </div>
             </div>

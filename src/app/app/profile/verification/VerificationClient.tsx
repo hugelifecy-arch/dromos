@@ -188,8 +188,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                 <h2 className="text-sm font-semibold text-white">Licence</h2>
 
                 <div>
-                  <label className="block text-xs text-surface-400 mb-1">Licence number</label>
+                  <label htmlFor="licence-number" className="block text-xs text-surface-400 mb-1">Licence number</label>
                   <input
+                    id="licence-number"
                     type="text"
                     value={form.licence_number}
                     onChange={(e) => setForm({ ...form, licence_number: e.target.value })}
@@ -201,8 +202,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">District</label>
+                    <label htmlFor="licence-district" className="block text-xs text-surface-400 mb-1">District</label>
                     <select
+                      id="licence-district"
                       value={form.licence_district}
                       onChange={(e) => setForm({ ...form, licence_district: e.target.value as typeof form.licence_district })}
                       className="w-full bg-surface-900 border border-surface-800 rounded-xl px-3 py-2.5 text-white text-sm capitalize"
@@ -213,8 +215,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">Taxi type</label>
+                    <label htmlFor="taxi-type" className="block text-xs text-surface-400 mb-1">Taxi type</label>
                     <select
+                      id="taxi-type"
                       value={form.taxi_type}
                       onChange={(e) => setForm({ ...form, taxi_type: e.target.value as typeof form.taxi_type })}
                       className="w-full bg-surface-900 border border-surface-800 rounded-xl px-3 py-2.5 text-white text-sm capitalize"
@@ -231,8 +234,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                 <h2 className="text-sm font-semibold text-white">Vehicle</h2>
 
                 <div>
-                  <label className="block text-xs text-surface-400 mb-1">Plate number</label>
+                  <label htmlFor="vehicle-plate" className="block text-xs text-surface-400 mb-1">Plate number</label>
                   <input
+                    id="vehicle-plate"
                     type="text"
                     value={form.vehicle_plate}
                     onChange={(e) => setForm({ ...form, vehicle_plate: e.target.value.toUpperCase() })}
@@ -244,8 +248,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">Make</label>
+                    <label htmlFor="vehicle-make" className="block text-xs text-surface-400 mb-1">Make</label>
                     <input
+                      id="vehicle-make"
                       type="text"
                       value={form.vehicle_make}
                       onChange={(e) => setForm({ ...form, vehicle_make: e.target.value })}
@@ -254,8 +259,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">Model</label>
+                    <label htmlFor="vehicle-model" className="block text-xs text-surface-400 mb-1">Model</label>
                     <input
+                      id="vehicle-model"
                       type="text"
                       value={form.vehicle_model}
                       onChange={(e) => setForm({ ...form, vehicle_model: e.target.value })}
@@ -264,8 +270,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">Year</label>
+                    <label htmlFor="vehicle-year" className="block text-xs text-surface-400 mb-1">Year</label>
                     <input
+                      id="vehicle-year"
                       type="number"
                       value={form.vehicle_year}
                       onChange={(e) => setForm({ ...form, vehicle_year: e.target.value })}
@@ -276,8 +283,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">Colour</label>
+                    <label htmlFor="vehicle-colour" className="block text-xs text-surface-400 mb-1">Colour</label>
                     <input
+                      id="vehicle-colour"
                       type="text"
                       value={form.vehicle_colour}
                       onChange={(e) => setForm({ ...form, vehicle_colour: e.target.value })}
@@ -286,8 +294,9 @@ export default function VerificationClient({ operator }: { operator: Operator | 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-surface-400 mb-1">Seats</label>
+                    <label htmlFor="vehicle-seats" className="block text-xs text-surface-400 mb-1">Seats</label>
                     <input
+                      id="vehicle-seats"
                       type="number"
                       value={form.vehicle_seats}
                       onChange={(e) => setForm({ ...form, vehicle_seats: Number(e.target.value) })}

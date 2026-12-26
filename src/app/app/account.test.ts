@@ -9,6 +9,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import React, { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { CYPRUS_PLATE_REGEX } from '@/lib/constants/locations';
 import OnboardingPage from '../auth/onboarding/page';
 import ProfilePage from './profile/page';
 import LicencePage from './profile/verification/page';
@@ -79,10 +80,30 @@ test('every link and button that shows only a picture has a name', async (t) => 
   for (const [name, page] of Object.entries(pages)) assert.equal(htmlOf(page).match(NAMELESS), null, name);
 });
 
+// True when the label names a field, so that a tap on it opens the field and a screen reader says its name.
+const hasField = (html: string, label: string) => {
+  const id = html.match(new RegExp(`<label for="([^"]+)"[^>]*>${label}<`))?.[1];
+  return !!id && new RegExp(`<(input|select|textarea)[^>]* id="${id}"`).test(html);
+};
+
 test('the text fields of the first-time form belong to their labels', () => {
   const html = htmlOf(createElement(OnboardingPage));
-  for (const label of ['Full Name', 'Phone Number', 'Short Bio']) {
-    const id = html.match(new RegExp(`<label for="([^"]+)"[^>]*>${label}<`))?.[1];
-    assert.ok(id && new RegExp(`<(input|textarea)[^>]* id="${id}"`).test(html), label);
+  for (const label of ['Full Name', 'Phone Number', 'Short Bio']) assert.ok(hasField(html, label), label);
+});
+
+test('the fields of the licence form belong to their labels', (t) => {
+  // Only a browser loads the details. Until then the page says "Loading…", the one state that starts with true.
+  t.mock.method(React, 'useState', (start: unknown) => [start === true ? false : start, () => {}]);
+  const html = htmlOf(createElement(LicencePage));
+  for (const label of ['Licence number', 'District', 'Taxi type', 'Plate number', 'Make', 'Model', 'Year', 'Colour', 'Seats']) {
+    assert.ok(hasField(html, label), label);
   }
+});
+
+test('the plate in the first-time form is an example that the licence form accepts', (t) => {
+  // The car is there only after the tap on "I'm a licensed Cyprus taxi driver"
+  const driver = (start: unknown) => (typeof start === 'object' ? { ...start, is_driver: true } : start);
+  t.mock.method(React, 'useState', (start: unknown) => [driver(start), () => {}]);
+  const [, plate] = htmlOf(createElement(OnboardingPage)).match(/placeholder="Plate \(e\.g\. ([^)]+)\)"/) ?? [];
+  assert.match(plate, CYPRUS_PLATE_REGEX);
 });
