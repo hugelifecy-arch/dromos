@@ -56,8 +56,9 @@ export default function OnboardingPage() {
 
         <form onSubmit={handleSubmit} className="bg-surface-900 rounded-2xl p-6 border border-surface-800 space-y-4">
           <div>
-            <label className="block text-sm text-surface-400 mb-1">Full Name</label>
+            <label htmlFor="full-name" className="block text-sm text-surface-400 mb-1">Full Name</label>
             <input
+              id="full-name"
               type="text"
               required
               value={form.full_name}
@@ -68,8 +69,9 @@ export default function OnboardingPage() {
           </div>
 
           <div>
-            <label className="block text-sm text-surface-400 mb-1">Phone Number</label>
+            <label htmlFor="phone" className="block text-sm text-surface-400 mb-1">Phone Number</label>
             <input
+              id="phone"
               type="tel"
               required
               value={form.phone}
@@ -80,8 +82,9 @@ export default function OnboardingPage() {
           </div>
 
           <div>
-            <label className="block text-sm text-surface-400 mb-1">Short Bio</label>
+            <label htmlFor="bio" className="block text-sm text-surface-400 mb-1">Short Bio</label>
             <textarea
+              id="bio"
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
               rows={2}

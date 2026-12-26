@@ -126,7 +126,7 @@ export default function DriverVerificationPage() {
   return (
     <div className="max-w-lg mx-auto">
       <header className="sticky top-0 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 z-40 flex items-center gap-3">
-        <Link href="/app/profile" className="p-1 text-surface-400 hover:text-white">
+        <Link href="/app/profile" aria-label="Back to profile" className="p-1 text-surface-400 hover:text-white">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <ShieldCheck className="w-5 h-5 text-brand-400" />
