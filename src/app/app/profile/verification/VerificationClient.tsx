@@ -7,6 +7,7 @@ import { ArrowLeft, ShieldCheck, ShieldAlert, Clock, AlertCircle } from 'lucide-
 import ContactLinks from '@/components/ui/ContactLinks';
 import type { Operator } from '@/lib/config/operator';
 import { LICENCE_DISTRICTS, TAXI_TYPES, CYPRUS_PLATE_REGEX } from '@/lib/constants/locations';
+import { intoView } from '@/lib/into-view';
 
 type Status = 'none' | 'pending' | 'approved' | 'rejected';
 
@@ -28,6 +29,8 @@ export default function VerificationClient({ operator }: { operator: Operator | 
   const [notLoaded, setNotLoaded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Every try makes the message new, so that the same one comes into view again
+  const [tries, setTries] = useState(0);
 
   const [form, setForm] = useState({
     licence_number: '',
@@ -79,6 +82,7 @@ export default function VerificationClient({ operator }: { operator: Operator | 
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    setTries((n) => n + 1);
     setError('');
     const err = validate();
     if (err) {
@@ -307,7 +311,7 @@ export default function VerificationClient({ operator }: { operator: Operator | 
 
               {/* Next to the button: at the top of the form a phone would not show it */}
               {error && (
-                <div role="alert" className="rounded-xl border border-red-900/50 bg-red-950/40 px-4 py-3 text-sm text-red-200 flex items-start gap-2">
+                <div key={tries} ref={intoView} role="alert" className="rounded-xl border border-red-900/50 bg-red-950/40 px-4 py-3 text-sm text-red-200 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <span>{error}</span>
                 </div>

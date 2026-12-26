@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase-browser';
 import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
+import { intoView } from '@/lib/into-view';
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -162,7 +163,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {failed && <p role="alert" className="text-red-400 text-sm">That did not work. Please try again.</p>}
+          {failed && <p ref={intoView} role="alert" className="text-red-400 text-sm">That did not work. Please try again.</p>}
 
           <button
             type="submit"
