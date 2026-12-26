@@ -431,11 +431,13 @@ needs a new build.
   no message comes in. In the table `driver_verification` the word `pending`
   means that somebody waits. To accept, write `approved` into
   `verification_status`, and in the table `profiles` set `is_verified` to true
-  for the same person. To refuse, write `rejected`, and into `rejection_reason`
-  one sentence for the driver. The licence page shows it at once.
+  for the same person. To refuse, write `rejected`, into `rejection_reason` one
+  sentence for the driver, and set `is_verified` to false. The licence page
+  shows the answer at once. Other drivers see the badge as long as `is_verified`
+  is true.
 - **Change licence details.** Correct them in the same row of
-  `driver_verification`. When the driver shall send them again, delete the row:
-  then the form is back.
+  `driver_verification`. When the driver shall send them again, set
+  `is_verified` to false and delete the row: then the form is back.
 - **Add an account.** Under Authentication, Users, with a confirmed e-mail
   address and a password. The person signs in and opens `/auth/onboarding` once
   to enter name and phone number.

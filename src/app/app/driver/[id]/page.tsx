@@ -28,7 +28,7 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
   // Fetch verification info
   const { data: verification } = await supabase
     .from('driver_verification')
-    .select('licence_district, taxi_type, verification_status')
+    .select('licence_district, taxi_type')
     .eq('user_id', id)
     .single();
 
@@ -66,7 +66,8 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
     }
   }
 
-  const isVerified = verification?.verification_status === 'approved';
+  // Other drivers cannot open the licence details, so the badge comes from the profile, as in the feed
+  const isVerified = profile.is_verified;
   const isOwnProfile = user?.id === id;
 
   return (
