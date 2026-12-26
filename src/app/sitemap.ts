@@ -1,12 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { START_PAGE_ADDRESSES, START_PAGE_CHANGED } from '@/lib/content/start-page';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://dromos-ten.vercel.app';
-
-  return [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
-    { url: `${baseUrl}/pricing`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/auth/login`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${baseUrl}/auth/register`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-  ];
+  return [START_PAGE_ADDRESSES.el, START_PAGE_ADDRESSES.en].map((url) => ({
+    url,
+    lastModified: START_PAGE_CHANGED,
+    alternates: { languages: START_PAGE_ADDRESSES },
+  }));
 }

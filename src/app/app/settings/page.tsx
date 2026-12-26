@@ -2,12 +2,13 @@ export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase-server';
 import { redirect } from 'next/navigation';
-import { ArrowLeft, LogOut, Trash2, Bell } from 'lucide-react';
+import { ArrowLeft, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
-import SettingsClient from './client';
+import ContactLinks from '@/components/ui/ContactLinks';
+import { isOn } from '@/lib/config/features';
+import { getOperator } from '@/lib/config/operator';
 
 interface DriverVerification {
-  id: string;
   licence_number: string;
   licence_district: string;
   taxi_type: string;
@@ -21,17 +22,7 @@ interface DriverVerification {
   vehicle_colour: string | null;
   vehicle_seats: number | null;
   wheelchair_accessible: boolean;
-  preferred_districts: string[] | null;
-  language_preference: string;
 }
-
-const DISTRICTS = [
-  { id: 'nicosia', label: 'Nicosia' },
-  { id: 'limassol', label: 'Limassol' },
-  { id: 'larnaca', label: 'Larnaca' },
-  { id: 'paphos', label: 'Paphos' },
-  { id: 'famagusta', label: 'Famagusta' },
-];
 
 function getVerificationStatusBadge(status: string) {
   switch (status) {
@@ -75,202 +66,140 @@ export default async function SettingsPage() {
 
   if (!user) redirect('/auth/login');
 
-  const { data: verification } = await supabase
+  const { data: verification, error } = await supabase
     .from('driver_verification')
     .select('*')
     .eq('user_id', user.id)
-    .single() as { data: DriverVerification | null };
+    .maybeSingle() as { data: DriverVerification | null; error: Error | null };
+  // Without this, a failed request would look like an account without licence details
+  if (error) throw error;
 
-  if (!verification) {
-    return (
-      <div className="max-w-lg mx-auto">
-        <header className="sticky top-0 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 z-40 flex items-center gap-3">
-          <Link href="/app/profile" className="p-2 -m-2 text-surface-400 hover:text-white transition-colors">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <h1 className="text-xl font-bold text-white">Settings</h1>
-        </header>
-
-        <div className="p-6 text-center">
-          <p className="text-surface-400">Driver verification data not found. Please complete your profile setup.</p>
-          <Link href="/app/profile" className="mt-4 inline-block px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors">
-            Back to Profile
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const operator = getOperator();
 
   return (
     <div className="max-w-lg mx-auto">
       <header className="sticky top-0 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 z-40 flex items-center gap-3">
-        <Link href="/app/profile" className="p-2 -m-2 text-surface-400 hover:text-white transition-colors">
+        <Link href="/app/profile" aria-label="Back to profile" className="p-2 -m-2 text-surface-400 hover:text-white transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <h1 className="text-xl font-bold text-white">Settings</h1>
       </header>
 
       <div className="divide-y divide-surface-800">
-        {/* Licence Details */}
-        <section className="p-6 border-b border-surface-800">
-          <h2 className="text-lg font-semibold text-white mb-4">Licence Details</h2>
-          <div className="space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm text-surface-500 mb-1">Licence Number</p>
-                <p className="text-white font-medium">{verification.licence_number}</p>
-              </div>
-            </div>
-
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm text-surface-500 mb-1">District</p>
-                <p className="text-white font-medium">{formatDistrict(verification.licence_district)}</p>
-              </div>
-            </div>
-
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm text-surface-500 mb-1">Taxi Type</p>
-                <p className="text-white font-medium capitalize">{verification.taxi_type}</p>
-              </div>
-            </div>
-
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-sm text-surface-500 mb-1">Verification Status</p>
-                <div className="mt-1">
-                  {getVerificationStatusBadge(verification.verification_status)}
+        {verification ? (
+          <>
+            {/* Licence Details */}
+            <section className="p-6 border-b border-surface-800">
+              <h2 className="text-lg font-semibold text-white mb-4">Licence Details</h2>
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm text-surface-500 mb-1">Licence Number</p>
+                    <p className="text-white font-medium">{verification.licence_number}</p>
+                  </div>
                 </div>
+
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm text-surface-500 mb-1">District</p>
+                    <p className="text-white font-medium">{formatDistrict(verification.licence_district)}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm text-surface-500 mb-1">Taxi Type</p>
+                    <p className="text-white font-medium capitalize">{verification.taxi_type}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-sm text-surface-500 mb-1">Verification Status</p>
+                    <div className="mt-1">
+                      {getVerificationStatusBadge(verification.verification_status)}
+                    </div>
+                  </div>
+                </div>
+
+                {verification.verification_status === 'rejected' && verification.rejection_reason && (
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3">
+                    <p className="text-sm text-red-400">
+                      <span className="font-medium">Rejection reason:</span> {verification.rejection_reason}
+                    </p>
+                  </div>
+                )}
               </div>
-            </div>
+            </section>
 
-            {verification.verification_status === 'rejected' && verification.rejection_reason && (
-              <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3">
-                <p className="text-sm text-red-400">
-                  <span className="font-medium">Rejection reason:</span> {verification.rejection_reason}
-                </p>
+            {/* Vehicle Details */}
+            <section className="p-6 border-b border-surface-800">
+              <h2 className="text-lg font-semibold text-white mb-4">Vehicle Details</h2>
+              <div className="space-y-4">
+                {Object.entries({
+                  Plate: verification.vehicle_plate,
+                  Make: verification.vehicle_make,
+                  Model: verification.vehicle_model,
+                  Year: verification.vehicle_year,
+                  Colour: verification.vehicle_colour,
+                  Seats: verification.vehicle_seats,
+                  'Wheelchair Accessible': verification.wheelchair_accessible ? 'Yes' : 'No',
+                }).map(([label, value]) => value ? (
+                  <div key={label}>
+                    <p className="text-sm text-surface-500 mb-1">{label}</p>
+                    <p className="text-white font-medium">{value}</p>
+                  </div>
+                ) : null)}
               </div>
-            )}
-
-            {verification.verification_status === 'approved' && (
-              <a
-                href={`mailto:support@dromos.app?subject=Request%20Update%20to%20Licence%20Details`}
-                className="inline-block text-sm text-brand-400 hover:text-brand-300 transition-colors font-medium mt-2"
-              >
-                Request Update →
-              </a>
-            )}
-          </div>
-        </section>
-
-        {/* Vehicle Details */}
-        <section className="p-6 border-b border-surface-800">
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold text-white mb-2">Vehicle Details</h2>
-            <p className="text-sm text-surface-500">Updating vehicle details may trigger a brief review.</p>
-          </div>
-          <SettingsClient verification={verification} />
-        </section>
-
-        {/* Preferred Areas */}
-        <section className="p-6 border-b border-surface-800">
-          <h2 className="text-lg font-semibold text-white mb-2">Preferred Areas</h2>
-          <p className="text-sm text-surface-400 mb-4">Select districts where you mainly operate. Used for feed notifications.</p>
-          <div className="space-y-3">
-            {DISTRICTS.map((district) => (
-              <label key={district.id} className="flex items-center gap-3 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  defaultChecked={verification.preferred_districts?.includes(district.id) ?? false}
-                  disabled
-                  className="w-5 h-5 rounded border-surface-700 bg-surface-900 text-brand-600 focus:ring-brand-500 cursor-pointer"
-                />
-                <span className="text-surface-300 group-hover:text-white transition-colors">{district.label}</span>
-              </label>
-            ))}
-          </div>
-          <span className="mt-4 inline-block text-sm text-surface-500 font-medium">
-            Coming soon
-          </span>
-        </section>
-
-        {/* Language Preference */}
-        <section className="p-6 border-b border-surface-800">
-          <h2 className="text-lg font-semibold text-white mb-4">Language Preference</h2>
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer group">
-              <input
-                type="radio"
-                name="language"
-                value="en"
-                defaultChecked={verification.language_preference === 'en'}
-                disabled
-                className="w-5 h-5 text-brand-600 bg-surface-900 border-surface-700 focus:ring-brand-500"
-              />
-              <span className="text-surface-300 group-hover:text-white transition-colors">English</span>
-            </label>
-            <label className="flex items-center gap-3 cursor-pointer group">
-              <input
-                type="radio"
-                name="language"
-                value="el"
-                defaultChecked={verification.language_preference === 'el'}
-                disabled
-                className="w-5 h-5 text-brand-600 bg-surface-900 border-surface-700 focus:ring-brand-500"
-              />
-              <span className="text-surface-300 group-hover:text-white transition-colors">Greek (Ελληνικά)</span>
-            </label>
-            <label className="flex items-center gap-3 cursor-pointer group">
-              <input
-                type="radio"
-                name="language"
-                value="tr"
-                defaultChecked={verification.language_preference === 'tr'}
-                disabled
-                className="w-5 h-5 text-brand-600 bg-surface-900 border-surface-700 focus:ring-brand-500"
-              />
-              <span className="text-surface-300 group-hover:text-white transition-colors">Turkish (Türkçe)</span>
-            </label>
-          </div>
-          <span className="mt-4 inline-block text-sm text-surface-500 font-medium">
-            Coming soon
-          </span>
-        </section>
+            </section>
+          </>
+        ) : (
+          <section className="p-6 border-b border-surface-800">
+            <p className="text-surface-300 mb-4">You have not sent your licence details yet.</p>
+            <Link
+              href="/app/profile/verification"
+              className="inline-block px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors"
+            >
+              Send licence details
+            </Link>
+          </section>
+        )}
 
         {/* Notifications */}
-        <section className="p-6 border-b border-surface-800">
-          <h2 className="text-lg font-semibold text-white mb-4">Notifications</h2>
-          <Link
-            href="/app/notifications/preferences"
-            className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-surface-900 hover:bg-surface-800 transition-colors text-surface-300 hover:text-white"
-          >
-            <Bell className="w-5 h-5" />
-            <span>Notification Preferences</span>
-          </Link>
-        </section>
+        {isOn('noticeSettings') && (
+          <section className="p-6 border-b border-surface-800">
+            <h2 className="text-lg font-semibold text-white mb-4">Notifications</h2>
+            <Link
+              href="/app/notifications/preferences"
+              className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-surface-900 hover:bg-surface-800 transition-colors text-surface-300 hover:text-white"
+            >
+              <Bell className="w-5 h-5" />
+              <span>Notification Preferences</span>
+            </Link>
+          </section>
+        )}
+
+        {/* Contact */}
+        {operator && (
+          <section className="p-6 border-b border-surface-800">
+            <h2 className="text-lg font-semibold text-white mb-4">Contact</h2>
+            <p className="text-surface-300">To change your licence details or to delete your account, call or write to us:</p>
+            <ContactLinks operator={operator} />
+          </section>
+        )}
 
         {/* Account */}
         <section className="p-6">
           <h2 className="text-lg font-semibold text-white mb-4">Account</h2>
-          <div className="space-y-2">
-            <form action="/auth/logout" method="post">
-              <button
-                type="submit"
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-surface-900 hover:bg-surface-800 transition-colors text-surface-300 hover:text-white"
-              >
-                <LogOut className="w-5 h-5" />
-                <span>Sign Out</span>
-              </button>
-            </form>
-            <a
-              href="mailto:support@dromos.app?subject=Delete%20My%20Account"
-              className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 transition-colors text-red-400 hover:text-red-300"
+          <form action="/auth/logout" method="post">
+            <button
+              type="submit"
+              className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-surface-900 hover:bg-surface-800 transition-colors text-surface-300 hover:text-white"
             >
-              <Trash2 className="w-5 h-5" />
-              <span>Delete Account</span>
-            </a>
-          </div>
+              <LogOut className="w-5 h-5" />
+              <span>Sign Out</span>
+            </button>
+          </form>
         </section>
       </div>
     </div>

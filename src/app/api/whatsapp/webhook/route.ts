@@ -20,6 +20,7 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 
+import { APP_URL } from '@/lib/constants';
 import { createAdminClient } from '@/lib/supabase-server';
 import { handleInbound, type InboundMessage } from '@/lib/services/whatsapp/handler';
 import { emptyTwiml, errorReply, twiml } from '@/lib/services/whatsapp/replies';
@@ -84,7 +85,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const reply = await handleInbound(inbound, {
       supabase: createAdminClient(),
-      appUrl: process.env.NEXT_PUBLIC_APP_URL ?? 'https://dromos.app',
+      appUrl: APP_URL,
     });
     return xmlResponse(reply);
   } catch (err) {

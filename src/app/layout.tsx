@@ -1,40 +1,25 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
+import { APP_DESCRIPTION, APP_NAME, SITE_URL } from '@/lib/constants';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin', 'greek'] });
 
 export const metadata: Metadata = {
-  title: { default: 'Dromos — Cyprus Taxi Driver Empty-Leg Marketplace', template: '%s | Dromos' },
-  description: 'The free B2B marketplace for licensed Cyprus taxi drivers to buy and sell empty legs between fares. Larnaca, Limassol, Nicosia, Paphos.',
-  keywords: ['taxi', 'cyprus', 'empty leg', 'driver', 'marketplace', 'larnaca', 'limassol', 'nicosia', 'paphos', 'airport transfer'],
+  title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
+  description: APP_DESCRIPTION,
   authors: [{ name: 'Dromos' }],
   creator: 'Dromos',
-  metadataBase: new URL('https://dromos-ten.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://dromos-ten.vercel.app',
-    siteName: 'Dromos',
-    title: 'Dromos — Cyprus Taxi Driver Empty-Leg Marketplace',
-    description: 'The free B2B marketplace for licensed Cyprus taxi drivers to buy and sell empty legs between fares.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Dromos — Cyprus Taxi Marketplace' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Dromos — Cyprus Taxi Driver Empty-Leg Marketplace',
-    description: 'Buy and sell empty taxi legs in Cyprus.',
-    images: ['/og-image.png'],
-  },
-  robots: {
-    index: true,
-    follow: true,
+    url: SITE_URL,
+    siteName: APP_NAME,
+    title: APP_NAME,
+    description: APP_DESCRIPTION,
   },
   manifest: '/manifest.json',
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
-  },
 };
 
 export const viewport: Viewport = {

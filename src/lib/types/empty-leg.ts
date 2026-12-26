@@ -52,20 +52,6 @@ export interface EmptyLeg {
   completed_at: string | null;
   cancelled_at: string | null;
   expired_at: string | null;
-
-  // Joined data (optional, for display)
-  seller?: {
-    id: string;
-    full_name: string;
-    avatar_url: string | null;
-    rating: number;
-    completion_rate: number;
-  };
-  buyer?: {
-    id: string;
-    full_name: string;
-    avatar_url: string | null;
-  };
 }
 
 export interface DriverVerification {

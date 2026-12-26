@@ -36,11 +36,13 @@ export async function GET(): Promise<Response> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('driver_verification')
     .select('id, verification_status, rejection_reason, verified_at, licence_district, taxi_type, vehicle_plate, created_at')
     .eq('user_id', user.id)
     .maybeSingle();
+  // Without this, a failed request would look like a driver without an application
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({ verification: data ?? null });
 }
@@ -104,7 +106,7 @@ export async function POST(request: Request): Promise<Response> {
   if (error) {
     if ((error as { code?: string }).code === '23505') {
       return NextResponse.json(
-        { error: 'You already have a verification submission. Email verify@dromos.cy to update.' },
+        { error: 'You have already sent your licence details.' },
         { status: 409 },
       );
     }

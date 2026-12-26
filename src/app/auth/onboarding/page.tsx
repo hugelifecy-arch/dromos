@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase-browser';
-import { APP_NAME } from '@/lib/constants';
+import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
+import { intoView } from '@/lib/into-view';
 
 export default function OnboardingPage() {
   const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [form, setForm] = useState({
     full_name: '',
     phone: '',
@@ -23,9 +26,7 @@ export default function OnboardingPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    setFailed(false);
 
     const updates: Record<string, unknown> = {
       full_name: form.full_name,
@@ -41,12 +42,31 @@ export default function OnboardingPage() {
       updates.car_plate = form.car_plate;
     }
 
-    await supabase.from('profiles').update(updates).eq('id', user.id);
+    try {
+      const { data: { user }, error: noUser } = await supabase.auth.getUser();
+      // Without network the session may still be there, so a second try can work
+      if (isAuthRetryableFetchError(noUser)) throw noUser;
+      if (!user) {
+        // As long as the session is there, the login only leads on to the list, as if everything was saved
+        if ((await supabase.auth.getSession()).data.session) throw noUser;
+        router.push('/auth/login');
+        return;
+      }
 
-    // Create free subscription record
-    await supabase.from('subscriptions').insert({ user_id: user.id, tier: 'free' });
+      const { data: saved, error: notUpdated } = await supabase.from('profiles').update(updates).eq('id', user.id).select('id');
+      if (notUpdated) throw notUpdated;
+      // An account without a profile row gets one here
+      if (!saved.length) {
+        const { error: notInserted } = await supabase.from('profiles').insert({ id: user.id, email: user.email, ...updates });
+        if (notInserted) throw notInserted;
+      }
 
-    router.push('/app/feed');
+      router.push(AFTER_LOGIN);
+    } catch (error) {
+      console.error('The profile could not be saved:', error);
+      setFailed(true);
+      setLoading(false);
+    }
   }
 
   return (
@@ -57,8 +77,9 @@ export default function OnboardingPage() {
 
         <form onSubmit={handleSubmit} className="bg-surface-900 rounded-2xl p-6 border border-surface-800 space-y-4">
           <div>
-            <label className="block text-sm text-surface-400 mb-1">Full Name</label>
+            <label htmlFor="full-name" className="block text-sm text-surface-400 mb-1">Full Name</label>
             <input
+              id="full-name"
               type="text"
               required
               value={form.full_name}
@@ -69,20 +90,22 @@ export default function OnboardingPage() {
           </div>
 
           <div>
-            <label className="block text-sm text-surface-400 mb-1">Phone Number</label>
+            <label htmlFor="phone" className="block text-sm text-surface-400 mb-1">Phone Number</label>
             <input
+              id="phone"
               type="tel"
               required
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="w-full bg-surface-800 border border-surface-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="+30 6xx xxx xxxx"
+              placeholder="+357 99 123456"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-surface-400 mb-1">Short Bio</label>
+            <label htmlFor="bio" className="block text-sm text-surface-400 mb-1">Short Bio</label>
             <textarea
+              id="bio"
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
               rows={2}
@@ -100,7 +123,7 @@ export default function OnboardingPage() {
             />
             <div>
               <p className="text-white font-medium">I&apos;m a licensed Cyprus taxi driver</p>
-              <p className="text-surface-400 text-sm">Add your vehicle below; submit your licence on the next step.</p>
+              <p className="text-surface-400 text-sm">Add your vehicle below. You can send your licence details later in your profile.</p>
             </div>
           </label>
 
@@ -134,11 +157,13 @@ export default function OnboardingPage() {
                   value={form.car_plate}
                   onChange={(e) => setForm({ ...form, car_plate: e.target.value })}
                   className="bg-surface-800 border border-surface-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  placeholder="Plate (e.g. ABC-1234)"
+                  placeholder="Plate (e.g. ABC123)"
                 />
               </div>
             </div>
           )}
+
+          {failed && <p ref={intoView} role="alert" className="text-red-400 text-sm">That did not work. Please try again.</p>}
 
           <button
             type="submit"
@@ -146,6 +171,12 @@ export default function OnboardingPage() {
             className="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium py-3 rounded-xl transition-colors disabled:opacity-50 mt-2"
           >
             {loading ? 'Saving...' : 'Get Started'}
+          </button>
+        </form>
+
+        <form action="/auth/logout" method="post" className="mt-4 text-center">
+          <button type="submit" className="px-4 py-2 text-sm text-surface-400 hover:text-white transition-colors">
+            Sign Out
           </button>
         </form>
       </div>

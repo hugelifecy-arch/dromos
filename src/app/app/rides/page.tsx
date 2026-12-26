@@ -1,133 +1,112 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase-browser';
-import { Clock } from 'lucide-react';
-import type { EmptyLeg } from '@/lib/types/empty-leg';
+import { Bell, Clock } from 'lucide-react';
 import LegCard from '@/components/ui/LegCard';
+import { isOn } from '@/lib/config/features';
+import { ROUTES } from '@/lib/constants';
 import { useRealtimeLegs } from '@/lib/hooks/useRealtimeLegs';
+import { listOpenLegs, NO_FILTERS, type LegFilters, type OpenLeg } from '@/lib/services/legs/list';
 
-type SortOption = 'soonest' | 'latest' | 'lowest-price' | 'highest-price';
-type LegTypeFilter = 'all' | 'airport' | 'long_distance' | 'standard' | 'repositioning';
-
-interface FilterState {
-  from: string;
-  to: string;
-  date: string;
-  legType: LegTypeFilter;
-  sort: SortOption;
+interface Answer {
+  legs: OpenLeg[];
+  filtered: boolean;
 }
+
+const FIELD =
+  'flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all';
+const CHOICE = `${FIELD} appearance-none bg-no-repeat cursor-pointer`;
+const CHOICE_ARROW = {
+  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+  backgroundPosition: 'right 8px center',
+  paddingRight: '24px',
+};
+const BUTTON =
+  'mt-4 px-5 py-2.5 bg-surface-800 hover:bg-surface-700 text-surface-300 font-medium rounded-xl transition-colors text-sm';
+
+const isFiltered = ({ from, to, date, legType }: LegFilters) =>
+  Boolean(from.trim() || to.trim() || date || legType !== 'all');
 
 export default function RidesPage() {
   const supabase = createClient();
-  const [legs, setLegs] = useState<(EmptyLeg & { seller?: any })[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState<FilterState>({
-    from: '',
-    to: '',
-    date: '',
-    legType: 'all',
-    sort: 'soonest',
-  });
+  const [filters, setFilters] = useState(NO_FILTERS);
+  // Once there is a list, it stays on the screen until the answer to a newer request is there
+  const [answer, setAnswer] = useState<Answer | 'loading' | 'failed'>('loading');
+  const [round, setRound] = useState(0);
+  // The first request goes out at once, every later one waits until the typing stops
+  const delay = useRef(0);
+  const refresh = useRef(() => {});
 
-  // Debounced fetch function
-  const debounceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const fetchLegs = useCallback((currentFilters: FilterState) => {
-    clearTimeout(debounceTimer.current);
-    debounceTimer.current = setTimeout(async () => {
-      setLoading(true);
-      try {
-        let query = supabase
-          .from('empty_legs')
-          .select(`
-            *,
-            seller:profiles!seller_id(
-              id,
-              full_name,
-              avatar_url,
-              is_verified,
-              rating_avg
-            )
-          `)
-          .eq('status', 'open')
-          .gt('departure_datetime', new Date().toISOString());
-
-        // Apply text filters with ilike
-        if (currentFilters.from) {
-          query = query.ilike('origin', `%${currentFilters.from}%`);
-        }
-        if (currentFilters.to) {
-          query = query.ilike('destination', `%${currentFilters.to}%`);
-        }
-
-        // Apply date filter
-        if (currentFilters.date) {
-          const dateStart = new Date(currentFilters.date);
-          const dateEnd = new Date(currentFilters.date);
-          dateEnd.setDate(dateEnd.getDate() + 1);
-
-          query = query
-            .gte('departure_datetime', dateStart.toISOString())
-            .lt('departure_datetime', dateEnd.toISOString());
-        }
-
-        // Apply leg type filter
-        if (currentFilters.legType !== 'all') {
-          if (currentFilters.legType === 'airport') {
-            query = query.in('leg_type', ['airport_inbound', 'airport_outbound']);
-          } else {
-            query = query.eq('leg_type', currentFilters.legType);
-          }
-        }
-
-        // Apply sorting
-        switch (currentFilters.sort) {
-          case 'soonest':
-            query = query.order('departure_datetime', { ascending: true });
-            break;
-          case 'latest':
-            query = query.order('created_at', { ascending: false });
-            break;
-          case 'lowest-price':
-            query = query.order('asking_price', { ascending: true });
-            break;
-          case 'highest-price':
-            query = query.order('asking_price', { ascending: false });
-            break;
-        }
-
-        const { data, error } = await query;
-
-        if (error) {
-          console.error('Error fetching legs:', error);
-          setLegs([]);
-        } else {
-          setLegs(data || []);
-        }
-      } catch (error) {
-        console.error('Unexpected error:', error);
-        setLegs([]);
-      } finally {
-        setLoading(false);
-      }
-    }, 500);
-  }, [supabase]);
-
-  // Trigger fetch on filter changes
   useEffect(() => {
-    fetchLegs(filters);
-  }, [filters, fetchLegs]);
+    let outdated = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let asked = 0;
+    let shown = 0;
 
-  // Real-time: refresh list when legs change
-  useRealtimeLegs(
-    useCallback(() => {
-      fetchLegs(filters);
-    }, [fetchLegs, filters])
-  );
+    const load = async () => {
+      timer = undefined;
+      const number = ++asked;
+      // A slow answer can come after the answer to a newer request, then it is too old
+      const show = (next: Answer | 'failed') => {
+        if (outdated || number < shown) return;
+        shown = number;
+        setAnswer(next);
+      };
+      try {
+        const legs = await listOpenLegs(supabase, filters, new Date());
+        show({ legs, filtered: isFiltered(filters) });
+      } catch (error) {
+        if (outdated) return;
+        console.error('The list of legs could not be loaded:', error);
+        // A list for these filters stays on the screen while a newer request waits or is on its way: that one decides
+        if (shown && (timer || number < asked)) return;
+        show('failed');
+      }
+    };
 
-  const handleFilterChange = (key: keyof FilterState, value: string) => {
+    // A request that still waits will see the newest change too, so it is not put off
+    refresh.current = () => {
+      timer ??= setTimeout(load, delay.current);
+    };
+    refresh.current();
+    delay.current = 500;
+
+    return () => {
+      outdated = true;
+      clearTimeout(timer);
+    };
+  }, [supabase, filters, round]);
+
+  // Real-time: refresh list when legs change. The effect does not start again, so an answer on its way still counts
+  useRealtimeLegs(useCallback(() => refresh.current(), []));
+
+  const handleFilterChange = (key: keyof LegFilters, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
+
+  const clearFilters = () => {
+    setAnswer('loading');
+    setFilters((prev) => ({ ...NO_FILTERS, sort: prev.sort }));
+  };
+
+  const tryAgain = () => {
+    setAnswer('loading');
+    setRound((n) => n + 1);
+  };
+
+  const count = typeof answer === 'string' ? 0 : answer.legs.length;
+  const status =
+    answer === 'loading'
+      ? 'Loading available legs...'
+      : answer === 'failed'
+      ? 'The list could not be loaded'
+      : count > 0
+      ? `${count} leg${count !== 1 ? 's' : ''} available`
+      : answer.filtered
+      ? 'No leg matches your filters'
+      : 'No open legs right now';
 
   return (
     <div className="max-w-lg mx-auto">
@@ -136,50 +115,54 @@ export default function RidesPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white">Available Legs</h1>
-            {legs.length > 0 && (
-              <p className="text-xs text-surface-400 mt-1">{legs.length} leg{legs.length !== 1 ? 's' : ''} available</p>
-            )}
+            {/* Always in place, so that a screen reader says every change. Only the number of legs is visible here,
+                the other sentences stand below in the place of the list */}
+            <p role="status" className={count > 0 ? 'text-xs text-surface-400 mt-1' : 'sr-only'}>{status}</p>
           </div>
+          <Link href={ROUTES.notifications} aria-label="Notifications" className="p-1.5 text-surface-400 hover:text-white transition-colors relative">
+            <Bell className="w-5 h-5" />
+          </Link>
         </div>
       </header>
 
       {/* Filter Bar */}
-      <div className="bg-surface-900 border-b border-surface-800 p-4 space-y-3">
+      <div className="bg-surface-900 border-b border-surface-800 p-4 space-y-2">
         {/* From & To inputs */}
         <div className="flex gap-2">
           <input
             type="text"
+            aria-label="From"
             placeholder="From..."
             value={filters.from}
             onChange={(e) => handleFilterChange('from', e.target.value)}
-            className="flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            className={`${FIELD} min-w-0`}
           />
           <input
             type="text"
+            aria-label="To"
             placeholder="To..."
             value={filters.to}
             onChange={(e) => handleFilterChange('to', e.target.value)}
-            className="flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            className={`${FIELD} min-w-0`}
           />
         </div>
 
-        {/* Date, Leg Type, Sort */}
-        <div className="flex gap-2">
+        {/* Date and leg type side by side while there is room for both, sorting below them */}
+        <div className="flex flex-wrap gap-2">
           <input
             type="date"
+            aria-label="Date"
+            max="9999-12-31"
             value={filters.date}
             onChange={(e) => handleFilterChange('date', e.target.value)}
-            className="flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            className={`${FIELD} min-w-[8.5rem] appearance-none`}
           />
           <select
+            aria-label="Leg type"
             value={filters.legType}
-            onChange={(e) => handleFilterChange('legType', e.target.value as LegTypeFilter)}
-            className="flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all appearance-none bg-no-repeat cursor-pointer"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
-              backgroundPosition: 'right 8px center',
-              paddingRight: '24px',
-            }}
+            onChange={(e) => handleFilterChange('legType', e.target.value)}
+            className={`${CHOICE} min-w-[8.5rem]`}
+            style={CHOICE_ARROW}
           >
             <option value="all">All</option>
             <option value="airport">Airport</option>
@@ -188,14 +171,11 @@ export default function RidesPage() {
             <option value="repositioning">Repositioning</option>
           </select>
           <select
+            aria-label="Sort by"
             value={filters.sort}
-            onChange={(e) => handleFilterChange('sort', e.target.value as SortOption)}
-            className="flex-1 bg-surface-800 border border-surface-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all appearance-none bg-no-repeat cursor-pointer"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
-              backgroundPosition: 'right 8px center',
-              paddingRight: '24px',
-            }}
+            onChange={(e) => handleFilterChange('sort', e.target.value)}
+            className={`${CHOICE} basis-full`}
+            style={CHOICE_ARROW}
           >
             <option value="soonest">Soonest departure</option>
             <option value="latest">Latest posted</option>
@@ -205,26 +185,47 @@ export default function RidesPage() {
         </div>
       </div>
 
+      {!isOn('jobDetails') && (
+        <p className="px-4 pt-4 text-xs text-surface-400">
+          You can see open legs and post your own. Taking a leg in the app is not open yet.
+        </p>
+      )}
+
       {/* Leg Cards List */}
-      <div className="divide-y divide-surface-800">
-        {loading && legs.length === 0 ? (
-          <div className="p-8 text-center text-surface-400">
-            <Clock className="w-12 h-12 mx-auto mb-3 opacity-50 animate-spin" />
-            <p className="text-sm">Loading available legs...</p>
-          </div>
-        ) : legs.length > 0 ? (
-          <div className="p-4 space-y-3">
-            {legs.map((leg) => (
-              <LegCard key={leg.id} leg={leg} />
-            ))}
-          </div>
-        ) : (
-          <div className="p-8 text-center text-surface-500">
-            <p className="text-lg mb-1">No legs available matching your filters</p>
-            <p className="text-sm">Try broadening your search or check back soon.</p>
-          </div>
-        )}
-      </div>
+      {answer === 'loading' ? (
+        <div className="p-8 text-center text-surface-400">
+          <Clock className="w-12 h-12 mx-auto mb-3 opacity-50 animate-spin" />
+          <p className="text-sm">{status}</p>
+        </div>
+      ) : answer === 'failed' ? (
+        <div className="p-8 text-center">
+          <p className="text-lg text-white mb-1">{status}</p>
+          <p className="text-sm text-surface-400">Check your connection and try again.</p>
+          <button onClick={tryAgain} className={BUTTON}>
+            Try again
+          </button>
+        </div>
+      ) : answer.legs.length > 0 ? (
+        <div className="p-4 space-y-3">
+          {answer.legs.map((leg) => (
+            <LegCard key={leg.id} leg={leg} />
+          ))}
+        </div>
+      ) : answer.filtered ? (
+        <div className="p-8 text-center">
+          <p className="text-lg text-white mb-1">{status}</p>
+          <button onClick={clearFilters} className={BUTTON}>
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <div className="p-8 text-center">
+          <p className="text-lg text-white mb-1">{status}</p>
+          <Link href={`${ROUTES.post}?tab=leg`} prefetch className="inline-block py-2 text-sm text-brand-400 hover:underline">
+            Do you drive back empty? Post your leg.
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

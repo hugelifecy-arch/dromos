@@ -1,6 +1,10 @@
 export const APP_NAME = 'Dromos';
-export const APP_DESCRIPTION = 'The B2B marketplace for licensed Cyprus taxi drivers to buy and sell empty legs between fares.';
+// public/manifest.json has the same text. A test compares the two.
+export const APP_DESCRIPTION = 'A board where licensed taxi drivers in Cyprus pass booked jobs to each other. Not open yet.';
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+// The public address for search engines and shared links. Fixed, so that a
+// preview or a local copy names the real site and never itself.
+export const SITE_URL = 'https://dromos-ten.vercel.app';
 
 export const COMMISSION_RATES = {
   free: 0.15,
@@ -53,4 +57,11 @@ export const ROUTES = {
   admin: '/admin',
 } as const;
 
+// First page after the login. `start_url` in public/manifest.json must say the same.
+export const AFTER_LOGIN = ROUTES.rides;
+
 export const AVATAR_PLACEHOLDER = 'https://api.dicebear.com/7.x/initials/svg?seed=';
+
+// Marks that phones and address books add to a copied number, most of them for
+// the writing direction. Nobody can see them, so they are dropped.
+export const INVISIBLE_MARKS = /[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;

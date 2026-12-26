@@ -1,16 +1,23 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { APP_NAME } from '@/lib/constants';
-import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2 } from 'lucide-react';
+import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
+import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
+import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2, Phone } from 'lucide-react';
 
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+// "as const" keeps every address as it is written, so that the build can check it
 const adminNav = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/users', icon: Users, label: 'Users' },
-  { href: '/admin/verifications', icon: ShieldCheck, label: 'Verifications' },
-  { href: '/admin/tenants', icon: Building2, label: 'Tenants' },
-  { href: '/admin/rides', icon: Car, label: 'Rides' },
-  { href: '/admin/reports', icon: Flag, label: 'Reports' },
-  { href: '/admin/subscriptions', icon: CreditCard, label: 'Subscriptions' },
-  { href: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
+  { href: '/admin' as const, icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/admin/users' as const, icon: Users, label: 'Users' },
+  ...(isOn('callbackForm') ? [{ href: '/admin/callbacks' as const, icon: Phone, label: 'Call back' }] : []),
+  ...(isOn('licenceApproval') ? [{ href: '/admin/verifications' as const, icon: ShieldCheck, label: 'Verifications' }] : []),
+  ...(isOn('hotels') ? [{ href: '/admin/tenants' as const, icon: Building2, label: 'Tenants' }] : []),
+  ...(isOn('oldTrips') ? [{ href: '/admin/rides' as const, icon: Car, label: 'Rides' }] : []),
+  ...(isOn('reports') ? [{ href: '/admin/reports' as const, icon: Flag, label: 'Reports' }] : []),
+  ...(isOn('paidPlans') ? [{ href: '/admin/subscriptions' as const, icon: CreditCard, label: 'Subscriptions' }] : []),
+  ...(isOn('oldTrips') ? [{ href: '/admin/analytics' as const, icon: BarChart3, label: 'Analytics' }] : []),
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -35,7 +42,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
         <div className="mt-8 pt-4 border-t border-surface-800">
           <Link
-            href="/app/feed"
+            href={AFTER_LOGIN}
             className="text-xs text-surface-500 hover:text-surface-300 transition-colors"
           >
             &larr; Back to App
@@ -61,6 +68,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Main content */}
       <main className="flex-1 overflow-auto pb-16 md:pb-0">{children}</main>
+      <ReloadAfterSignOut />
     </div>
   );
 }

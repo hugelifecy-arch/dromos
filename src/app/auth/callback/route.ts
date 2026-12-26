@@ -1,11 +1,11 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { AFTER_LOGIN } from '@/lib/constants';
 
+// The answers name addresses without a host: request.url can name another one than the browser uses
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/app/feed';
+  const code = new URL(request.url).searchParams.get('code');
 
   if (code) {
     const cookieStore = await cookies();
@@ -33,19 +33,19 @@ export async function GET(request: Request) {
       // Check if profile is complete (has phone number)
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        const { data: profile } = await supabase
+        const { data: profile, error: notLoaded } = await supabase
           .from('profiles')
           .select('phone')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
-        if (!profile?.phone) {
-          return NextResponse.redirect(`${origin}/auth/onboarding`);
+        if (!notLoaded && !profile?.phone) {
+          return new NextResponse(null, { status: 307, headers: { location: '/auth/onboarding' } });
         }
       }
-      return NextResponse.redirect(`${origin}${next}`);
+      return new NextResponse(null, { status: 307, headers: { location: AFTER_LOGIN } });
     }
   }
 
-  return NextResponse.redirect(`${origin}/auth/login?error=auth`);
+  return new NextResponse(null, { status: 307, headers: { location: '/auth/login?error=auth' } });
 }

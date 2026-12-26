@@ -2,9 +2,10 @@
 // Deploy smoke-test harness.
 //
 // Purpose: after a deploy (or a feature-flag flip per docs/runbook.md),
-// run this to confirm every sandbox-dark integration is reachable, that
-// its required tables exist in Supabase, and that its feature flag is in
-// the state you expect.
+// run this to confirm every sandbox-dark integration is reachable (or
+// answers 404 while the app has it switched off), that its required
+// tables exist in Supabase, and that its feature flag is in the state
+// you expect.
 //
 // Not a replacement for the per-integration smoke tests in §3–§6 of the
 // runbook. Those exercise real traffic end-to-end (a Twilio webhook, a
@@ -21,7 +22,8 @@
 //
 //   tsx scripts/smoke.ts --base-url https://dromos.cy
 //       Also hits the public HTTP endpoints (auth-gated ones will 401/202
-//       in dark mode — the harness expects that).
+//       in dark mode — the harness expects that). An address that is
+//       switched off in src/lib/config/features.ts must answer 404.
 //
 // Exits non-zero if any check fails, so it can gate a deploy.
 //
@@ -29,6 +31,7 @@
 // No new deps.
 
 import { createClient } from '@supabase/supabase-js';
+import { isSwitchedOff } from '../src/lib/config/features';
 
 // --------------------------------------------------------------------------
 // Types + formatting
@@ -210,12 +213,14 @@ async function checkSupabase(): Promise<CheckResult[]> {
 // These hit the deployed app with no credentials; we expect specific status
 // codes that prove the route exists and is in the right mode. A 500 means
 // something's broken. A 200 where we expect 401 means auth is mis-wired.
+// The codes below are for functions that are on. A switched-off one must
+// answer 404, whatever is written here.
 
 interface RouteCheck {
   name: string;
   method: 'GET' | 'POST';
   path: string;
-  expect: number[];            // any status in this list is OK
+  expect: number[];            // while it is on, any status in this list is OK
   body?: unknown;              // for POSTs
   headers?: Record<string, string>;
 }
@@ -242,18 +247,21 @@ async function checkHttp(baseUrl: string): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
   for (const r of ROUTES) {
     try {
-      const res = await fetch(new URL(r.path, baseUrl).toString(), {
+      const url = new URL(r.path, baseUrl);
+      const off = isSwitchedOff(url.pathname);
+      const expect = off ? [404] : r.expect;
+      const res = await fetch(url.toString(), {
         method: r.method,
         headers: { 'content-type': 'application/json', ...(r.headers ?? {}) },
         body: r.method === 'POST' ? JSON.stringify(r.body ?? {}) : undefined,
       });
-      if (r.expect.includes(res.status)) {
-        results.push({ name: r.name, status: 'ok', detail: `HTTP ${res.status}` });
+      if (expect.includes(res.status)) {
+        results.push({ name: r.name, status: 'ok', detail: `HTTP ${res.status}${off ? ' (switched off)' : ''}` });
       } else {
         results.push({
           name: r.name,
           status: 'fail',
-          detail: `HTTP ${res.status}; expected one of ${r.expect.join(', ')}`,
+          detail: `HTTP ${res.status}; expected one of ${expect.join(', ')}`,
         });
       }
     } catch (err) {

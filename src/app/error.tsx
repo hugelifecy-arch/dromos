@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { startTransition, useEffect } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function GlobalError({
   error,
@@ -10,9 +11,19 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+
   useEffect(() => {
     console.error('Global error:', error);
   }, [error]);
+
+  // reset() alone would draw the failed answer of the server again
+  function retry() {
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+  }
 
   return (
     <div className="min-h-screen bg-surface-950 flex items-center justify-center px-4">
@@ -25,7 +36,7 @@ export default function GlobalError({
           An unexpected error occurred. Please try again.
         </p>
         <button
-          onClick={reset}
+          onClick={retry}
           className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-colors"
         >
           <RefreshCw className="w-4 h-4" />

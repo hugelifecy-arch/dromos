@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { headers } from 'next/headers';
 import Stripe from 'stripe';
 import { createAdminClient } from '@/lib/supabase-server';
 import type { SubscriptionTier } from '@/types/database';
@@ -12,8 +11,7 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
 export async function POST(request: Request) {
   const body = await request.text();
-  const headersList = await headers();
-  const sig = headersList.get('stripe-signature')!;
+  const sig = request.headers.get('stripe-signature')!;
 
   let event: Stripe.Event;
 
@@ -45,11 +43,6 @@ export async function POST(request: Request) {
         current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
         cancel_at_period_end: false,
       }, { onConflict: 'user_id' });
-
-      // Grant verified badge for Pro users
-      if (tier === 'pro') {
-        await supabase.from('profiles').update({ is_verified: true }).eq('id', userId);
-      }
       break;
     }
 
@@ -95,8 +88,6 @@ export async function POST(request: Request) {
           current_period_end: null,
           cancel_at_period_end: false,
         }).eq('user_id', data.user_id);
-
-        await supabase.from('profiles').update({ is_verified: false }).eq('id', data.user_id);
       }
       break;
     }

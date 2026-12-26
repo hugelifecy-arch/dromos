@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase-browser';
 import { Send, DollarSign, X, Check, XCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { AVATAR_PLACEHOLDER } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
 import { QUICK_REPLIES } from '@/lib/types/messaging';
 
 interface MessageRow {
@@ -264,7 +265,7 @@ export default function ChatThread({
   return (
     <>
       {/* Pending counter-offer banner */}
-      {activePendingOffers.length > 0 && (
+      {isOn('priceOffers') && activePendingOffers.length > 0 && (
         <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-3 space-y-2">
           {activePendingOffers.map((offer) => (
             <div key={offer.id} className="flex items-center justify-between gap-2">
@@ -377,7 +378,7 @@ export default function ChatThread({
       )}
 
       {/* Counter-offer form */}
-      {showCounterOffer && legContext && (
+      {isOn('priceOffers') && showCounterOffer && legContext && (
         <div className="bg-surface-900 border-t border-surface-800 px-4 py-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-surface-400 font-medium">
@@ -428,7 +429,7 @@ export default function ChatThread({
           </button>
 
           {/* Counter-offer toggle (only if leg context exists) */}
-          {legContext && legContext.status !== 'completed' && legContext.status !== 'cancelled' && (
+          {isOn('priceOffers') && legContext && legContext.status !== 'completed' && legContext.status !== 'cancelled' && (
             <button
               onClick={() => {
                 setShowCounterOffer(!showCounterOffer);

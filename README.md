@@ -21,13 +21,17 @@ Pre-launch. Engineering build is well ahead of customer validation; see
 for the gap analysis and ranked next-90-days plan. The audit doc is the
 right place to start if you are joining the project or evaluating it.
 
+New accounts are not open yet: the registration is switched off. How to open it
+again, and how the office adds an account by hand until then, stands in
+[`docs/runbook.md`](docs/runbook.md), §10.
+
 ## Documentation map
 
 | Doc | Purpose |
 |---|---|
 | [`docs/cyprus-taxi-empty-leg-strategy.md`](docs/cyprus-taxi-empty-leg-strategy.md) | Business strategy: model, value prop, features, scaling, risks |
 | [`docs/cyprus-taxi-technical-spec.md`](docs/cyprus-taxi-technical-spec.md) | Engineering plan + state-of-build mapped to strategy pillars |
-| [`docs/runbook.md`](docs/runbook.md) | Ops handbook for dark-flag external integrations |
+| [`docs/runbook.md`](docs/runbook.md) | Ops handbook for dark-flag external integrations and the switches in the app |
 | [`docs/superpowers/specs/2026-04-26-business-concept-audit.md`](docs/superpowers/specs/2026-04-26-business-concept-audit.md) | Gap analysis + prioritised next-90-days plan |
 | [`docs/cofounder-search.md`](docs/cofounder-search.md) | Cypriot collaborator search: channels, criteria, outreach templates |
 | [`docs/90-day-validation-plan.md`](docs/90-day-validation-plan.md) | Tracker for the strategy doc's 90-day customer-validation plan |
@@ -48,18 +52,25 @@ right place to start if you are joining the project or evaluating it.
 - **Language:** TypeScript
 - **i18n:** Greek (default) + English; passenger-facing RU/HE/DE planned
 
+## Switches in the app
+
+Functions that are not ready are switched off in
+[`src/lib/config/features.ts`](src/lib/config/features.ts): no menu shows them,
+and their addresses answer "not found". What is off now and how to bring a
+function back stands in [`docs/runbook.md`](docs/runbook.md), §9.
+
 ## Sandbox-dark integrations
 
 External-contract integrations ship dark behind feature flags and flip on
-when credentials land. See [`docs/runbook.md`](docs/runbook.md) for the
-flip checklist per integration.
+when credentials land. Some also need their switch in the app. See
+[`docs/runbook.md`](docs/runbook.md) for the flip checklist per integration.
 
-| Flag | Sprint | Blocker |
-|---|---|---|
-| `WHATSAPP_BOT_ENABLED` | S11 | Twilio account |
-| `WHATSAPP_VOICE_ENABLED` | S12 | OpenAI + Anthropic API keys |
-| `FLIGHT_MATCH_ENABLED` | S13 | AviationStack contract |
-| `JCC_ENABLED` | S16 | JCC merchant account + secret |
+| Flag | Switch in the app | Sprint | Blocker |
+|---|---|---|---|
+| `WHATSAPP_BOT_ENABLED` | none | S11 | Twilio account |
+| `WHATSAPP_VOICE_ENABLED` | none | S12 | OpenAI + Anthropic API keys |
+| `FLIGHT_MATCH_ENABLED` | `flights` | S13 | AviationStack contract |
+| `JCC_ENABLED` | `paidPlans` | S16 | JCC merchant account + secret |
 
 ## Getting Started
 
@@ -87,25 +98,74 @@ flip checklist per integration.
    npm run dev
    ```
 
+## Start Page
+
+`/` (Greek) and `/en` (English) say what Dromos is, that it is not open yet,
+and how to reach the people behind it. Both use one component and are prepared
+at build time.
+
+| What | Where |
+|---|---|
+| Texts, titles and descriptions in both languages | `src/lib/content/start-page.ts` |
+| Layout | `src/components/StartPage.tsx` |
+| Who runs Dromos: name, address, phone, e-mail and, not required, hours | the five `OPERATOR_*` settings, see `.env.example` |
+| Steps for going live, and the sentences that only the owner can confirm | [`docs/runbook.md`](docs/runbook.md), §10 |
+
+- With the settings, the two buttons open WhatsApp with a prepared text and the
+  foot of the page names who runs Dromos.
+- Without them the page has no buttons and no foot. The same happens when one
+  of the first four is missing or cannot be right; the build log then names the
+  setting.
+- With the switch `callbackForm` the two buttons lead to a form on the page
+  instead of WhatsApp, see [`docs/runbook.md`](docs/runbook.md), §11.
+- A change of the settings needs a new build.
+- Every sentence must be true on the day it goes online. After a change of the
+  texts, write the date into `START_PAGE_CHANGED`: the site map shows it.
+- Search engines may show only these two pages. Every answer below `/app`,
+  `/admin`, `/auth`, `/concierge`, `/api` and `/j` says "noindex", see
+  `next.config.js`. Only the redirect for a slash too many, for example from
+  `/app/` to `/app`, can come without it. The address it leads to says it.
+
+## Checks
+
+Run these three before every merge into `main` (Node 22.15 or newer):
+
+```bash
+npm test            # runs every src/**/*.test.ts
+npm run typecheck   # checks the types, test files are left out
+npm run build       # production build
+```
+
+A link to a page that does not exist stops the type check and the build.
+`npm test` checks all other addresses in the code too, for example of forms and
+requests, and that nothing leads to a page that is switched off.
+
+`npm run lint` is not set up yet.
+
 ## Project Structure
 
 ```
 src/
   app/
-    (landing)     - Public landing page & pricing
-    auth/         - Login, signup, onboarding, OAuth callback
-    app/          - Authenticated driver app (post legs, browse, messages, earnings, tax, etc.)
+    page.tsx, en/ - Start page in Greek and English
+    pricing/      - Price page, switched off
+    auth/         - Login, sign-out, onboarding, sign-in links, registration (switched off)
+    app/          - Authenticated driver app (list of legs, post, feed, notifications, profile, …)
     concierge/    - Hotel-tenant portal + embeddable quote widget
-    admin/        - Admin dashboard + verifications panel
-    api/          - API routes (whatsapp webhook, flight poll, jcc callback, concierge quote, …)
+    admin/        - Admin dashboard, users, …
+    api/          - API routes (empty legs, licence applications, whatsapp webhook, …)
   components/ui/  - Shared UI components
   lib/
-    services/     - Pricing engine, flight-match, whatsapp, heatmap, concierge, jcc, tax
+    config/       - Switches for the functions of the app
+    services/     - Pricing engine, list of legs, flight-match, whatsapp, heatmap, concierge, jcc, tax
     types/        - TypeScript types
-    constants/    - Districts, locations, plan tiers
+    constants/    - Districts, locations, taxi types
     i18n.ts       - Greek / English strings
+  middleware.ts   - Login check, "not found" for what is switched off
 supabase/
-  migrations/     - Database schema (001 – 016)
+  migrations/     - Database schema (001 to 017)
+database/
+  proposed/       - Database changes that wait for a decision, not applied
 docs/             - Strategy, spec, runbook, audit, supporting briefs
 ```
 

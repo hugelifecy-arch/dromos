@@ -2,9 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase-server';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Star, Car, Calendar, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Star, Car, Calendar, MapPin } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
-import { AVATAR_PLACEHOLDER } from '@/lib/constants';
+import { AVATAR_PLACEHOLDER, ROUTES } from '@/lib/constants';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import FollowButton from '@/components/feed/FollowButton';
 import LikeButton from '@/components/feed/LikeButton';
@@ -28,7 +28,7 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
   // Fetch verification info
   const { data: verification } = await supabase
     .from('driver_verification')
-    .select('licence_district, taxi_type, verification_status')
+    .select('licence_district, taxi_type')
     .eq('user_id', id)
     .single();
 
@@ -66,13 +66,14 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
     }
   }
 
-  const isVerified = verification?.verification_status === 'approved';
+  // Other drivers cannot open the licence details, so the badge comes from the profile, as in the feed
+  const isVerified = profile.is_verified;
   const isOwnProfile = user?.id === id;
 
   return (
     <div className="max-w-lg mx-auto">
       <header className="sticky top-0 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 z-40 flex items-center gap-3">
-        <Link href="/app/feed" className="p-1 text-surface-400 hover:text-white">
+        <Link href={ROUTES.rides} aria-label="Back to the legs" className="p-1 text-surface-400 hover:text-white">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <h1 className="text-xl font-bold text-white">{profile.full_name}</h1>
@@ -107,15 +108,7 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
         {profile.bio && <p className="text-surface-400 text-sm mb-4">{profile.bio}</p>}
 
         {/* Stats */}
-        <div className="grid grid-cols-4 gap-3 mb-4">
-          <div>
-            <p className="text-lg font-bold text-white">{profile.total_rides}</p>
-            <p className="text-[10px] text-surface-500">Sold</p>
-          </div>
-          <div>
-            <p className="text-lg font-bold text-white">{profile.total_drives}</p>
-            <p className="text-[10px] text-surface-500">Bought</p>
-          </div>
+        <div className="grid grid-cols-2 gap-3 mb-4">
           <div>
             <p className="text-lg font-bold text-white">{profile.followers_count || 0}</p>
             <p className="text-[10px] text-surface-500">Followers</p>
@@ -126,23 +119,15 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* Action buttons */}
         {!isOwnProfile && user && (
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex justify-center">
             <FollowButton targetUserId={id} initialFollowing={isFollowing} />
-            <Link
-              href={`/app/messages?new=${id}`}
-              className="flex items-center gap-1.5 px-4 py-2 border border-surface-600 text-surface-300 rounded-xl text-sm font-medium hover:border-surface-500 transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Message
-            </Link>
           </div>
         )}
 
         {isOwnProfile && (
           <Link href="/app/profile" className="text-sm text-brand-400 hover:underline">
-            Edit your profile
+            To my profile
           </Link>
         )}
       </div>
