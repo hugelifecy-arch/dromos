@@ -162,7 +162,7 @@ function AuthRequired() {
     <div className="rounded-xl border border-surface-800 bg-surface-900 p-6">
       <h2 className="text-lg font-semibold mb-1">Sign in required</h2>
       <p className="text-sm text-surface-400">
-        The concierge portal is for authorised hotel and agency staff. <Link href="/auth/login?next=/concierge" className="text-brand-400 underline">Sign in</Link> to continue.
+        The concierge portal is for authorised hotel and agency staff. <Link href="/auth/login" className="text-brand-400 underline">Sign in</Link> to continue.
       </p>
     </div>
   );

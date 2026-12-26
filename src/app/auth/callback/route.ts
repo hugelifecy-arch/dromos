@@ -3,10 +3,9 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { AFTER_LOGIN } from '@/lib/constants';
 
+// The answers name addresses without a host: request.url can name another one than the browser uses
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? AFTER_LOGIN;
+  const code = new URL(request.url).searchParams.get('code');
 
   if (code) {
     const cookieStore = await cookies();
@@ -41,12 +40,12 @@ export async function GET(request: Request) {
           .single();
 
         if (!profile?.phone) {
-          return NextResponse.redirect(`${origin}/auth/onboarding`);
+          return new NextResponse(null, { status: 307, headers: { location: '/auth/onboarding' } });
         }
       }
-      return NextResponse.redirect(`${origin}${next}`);
+      return new NextResponse(null, { status: 307, headers: { location: AFTER_LOGIN } });
     }
   }
 
-  return NextResponse.redirect(`${origin}/auth/login?error=auth`);
+  return new NextResponse(null, { status: 307, headers: { location: '/auth/login?error=auth' } });
 }
