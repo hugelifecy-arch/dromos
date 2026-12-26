@@ -16,11 +16,13 @@ export default async function ProfilePage() {
 
   if (!user) redirect('/auth/login');
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
+  // Without this, a failed request would look like an account without a profile row
+  if (error) throw error;
 
   const { data: verification } = await supabase
     .from('driver_verification')
