@@ -123,7 +123,8 @@ at build time.
   texts, write the date into `START_PAGE_CHANGED`: the site map shows it.
 - Search engines may show only these two pages. Every answer below `/app`,
   `/admin`, `/auth`, `/concierge`, `/api` and `/j` says "noindex", see
-  `next.config.js`.
+  `next.config.js`. Only the redirect for a slash too many, for example from
+  `/app/` to `/app`, can come without it. The address it leads to says it.
 
 ## Checks
 

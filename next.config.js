@@ -32,7 +32,8 @@ const nextConfig = {
         source,
         headers: [{ key: 'Cache-Control', value: 'no-store' }],
       })),
-      // Search engines leave the private areas alone. This also reaches redirects and "not found".
+      // Search engines leave the private areas alone. This also reaches redirects and "not found". Only the redirect
+      // that Next itself makes for a slash too many (/app/ to /app) can come without it. Its target has it.
       ...['/app', '/admin', '/auth', '/concierge', '/api', '/j'].map((area) => ({
         source: `${area}/:path*`,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
