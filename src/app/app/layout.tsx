@@ -2,12 +2,14 @@ import BottomNav from '@/components/ui/BottomNav';
 import { ToastProvider } from '@/components/ui/Toast';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  // The div is the outer one: with the provider around it the page sometimes did not match the HTML of the
+  // server while it started (React error 418)
   return (
-    <ToastProvider>
-      <div className="min-h-screen bg-surface-950 pb-20">
+    <div className="min-h-screen bg-surface-950 pb-20">
+      <ToastProvider>
         {children}
         <BottomNav />
-      </div>
-    </ToastProvider>
+      </ToastProvider>
+    </div>
   );
 }
