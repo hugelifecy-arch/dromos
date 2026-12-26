@@ -7,6 +7,7 @@ import { FEATURES, isOn, isSwitchedOff, type FeatureKey } from './features';
 // Everything that is open. A new page or server address goes into this list or to a switch in features.ts.
 const OPEN = [
   '/',
+  '/en',
   '/pricing',
   '/auth/register',
   '/auth/login',

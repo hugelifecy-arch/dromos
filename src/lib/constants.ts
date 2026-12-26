@@ -1,6 +1,9 @@
 export const APP_NAME = 'Dromos';
 export const APP_DESCRIPTION = 'The B2B marketplace for licensed Cyprus taxi drivers to buy and sell empty legs between fares.';
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+// The public address for search engines and shared links. Fixed, so that a
+// preview or a local copy names the real site and never itself.
+export const SITE_URL = 'https://dromos-ten.vercel.app';
 
 export const COMMISSION_RATES = {
   free: 0.15,

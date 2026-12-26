@@ -94,6 +94,27 @@ when credentials land. Some also need their switch in the app. See
    npm run dev
    ```
 
+## Start Page
+
+`/` (Greek) and `/en` (English) say what Dromos is, that it is not open yet,
+and how to reach the people behind it. Both use one component and are prepared
+at build time.
+
+| What | Where |
+|---|---|
+| Texts, titles and descriptions in both languages | `src/lib/content/start-page.ts` |
+| Layout | `src/components/StartPage.tsx` |
+| Who runs Dromos: name, address, phone, e-mail and, not required, hours | the five `OPERATOR_*` settings, see `.env.example` |
+
+- With the settings, the two buttons open WhatsApp with a prepared text and the
+  foot of the page names who runs Dromos.
+- Without them the page has no buttons and no foot. The same happens when one
+  of the first four is missing or cannot be right; the build log then names the
+  setting.
+- A change of the settings needs a new build.
+- Every sentence must be true on the day it goes online. After a change of the
+  texts, write the date into `START_PAGE_CHANGED`: the site map shows it.
+
 ## Checks
 
 Run these three before every merge into `main` (Node 22 or newer):
@@ -114,7 +135,7 @@ check, or it will still look for the old file.
 ```
 src/
   app/
-    page.tsx      - Public landing page
+    page.tsx, en/ - Start page in Greek and English
     pricing/      - Public pricing page
     auth/         - Login, signup, onboarding, OAuth callback
     app/          - Authenticated driver app (list of legs, post, feed, notifications, profile, …)
