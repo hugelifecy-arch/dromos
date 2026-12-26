@@ -450,8 +450,10 @@ needs a new build.
 3. Switch `registration` on as described in §9. "Sign Up" and Google come back
    to the login page by themselves. Google needs its own setting in the Supabase
    dashboard, under Authentication. Without it take the button out.
-4. Change the sentences of the start page that say "not open yet", and the date
-   in `START_PAGE_CHANGED`.
+4. Change the sentences that say "not open yet", and the date in
+   `START_PAGE_CHANGED`. They stand on the start page in both languages, in
+   `APP_DESCRIPTION` in `src/lib/constants.ts`, with the same words in
+   `public/manifest.json`, in the README and at the top of this chapter.
 5. Switch "Allow new users to sign up" on, deploy, and make one new account on a
    phone, up to the list of legs.
 
