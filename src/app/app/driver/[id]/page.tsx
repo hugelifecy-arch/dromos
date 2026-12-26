@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Star, Car, Calendar, MapPin, MessageCircle } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { AVATAR_PLACEHOLDER, ROUTES } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import FollowButton from '@/components/feed/FollowButton';
 import LikeButton from '@/components/feed/LikeButton';
@@ -130,13 +131,15 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
         {!isOwnProfile && user && (
           <div className="flex items-center justify-center gap-3">
             <FollowButton targetUserId={id} initialFollowing={isFollowing} />
-            <Link
-              href={`/app/messages?new=${id}`}
-              className="flex items-center gap-1.5 px-4 py-2 border border-surface-600 text-surface-300 rounded-xl text-sm font-medium hover:border-surface-500 transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Message
-            </Link>
+            {isOn('chat') && (
+              <Link
+                href={`/app/messages?new=${id}`}
+                className="flex items-center gap-1.5 px-4 py-2 border border-surface-600 text-surface-300 rounded-xl text-sm font-medium hover:border-surface-500 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Message
+              </Link>
+            )}
           </div>
         )}
 

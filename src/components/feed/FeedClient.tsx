@@ -10,7 +10,7 @@ import CommentSection from './CommentSection';
 import Link from 'next/link';
 import { Loader2, Trash2 } from 'lucide-react';
 
-type FeedFilter = 'all' | 'following' | 'general' | 'leg_share' | 'question' | 'tip';
+type FeedFilter = 'all' | 'following' | 'general' | 'question' | 'tip';
 
 interface Post {
   id: string;
@@ -37,7 +37,6 @@ const FILTERS: { value: FeedFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'following', label: 'Following' },
   { value: 'general', label: 'General' },
-  { value: 'leg_share', label: 'Legs' },
   { value: 'question', label: 'Questions' },
   { value: 'tip', label: 'Tips' },
 ];

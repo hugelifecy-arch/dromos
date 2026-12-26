@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { Star, Car, Calendar, Settings, LogOut, TrendingUp, ChevronDown, Users, Plane, Map, Crown, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { format } from 'date-fns';
 import { AVATAR_PLACEHOLDER } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import Link from 'next/link';
 
@@ -157,26 +158,36 @@ export default async function ProfilePage() {
 
       {/* Links */}
       <div className="p-4 space-y-1">
-        <Link href="/app/earnings" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
-          <TrendingUp className="w-5 h-5 text-surface-500" />
-          <span>Earnings</span>
-        </Link>
-        <Link href="/app/airport" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
-          <Plane className="w-5 h-5 text-surface-500" />
-          <span>Airport queue</span>
-        </Link>
-        <Link href="/app/heatmap" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
-          <Map className="w-5 h-5 text-surface-500" />
-          <span>Demand heatmap</span>
-        </Link>
-        <Link href="/app/profile/trusted-drivers" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
-          <Users className="w-5 h-5 text-surface-500" />
-          <span>Trusted colleagues</span>
-        </Link>
-        <Link href="/app/upgrade" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
-          <Crown className="w-5 h-5 text-surface-500" />
-          <span>Upgrade plan</span>
-        </Link>
+        {isOn('earnings') && (
+          <Link href="/app/earnings" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
+            <TrendingUp className="w-5 h-5 text-surface-500" />
+            <span>Earnings</span>
+          </Link>
+        )}
+        {isOn('airportQueue') && (
+          <Link href="/app/airport" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
+            <Plane className="w-5 h-5 text-surface-500" />
+            <span>Airport queue</span>
+          </Link>
+        )}
+        {isOn('demandMap') && (
+          <Link href="/app/heatmap" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
+            <Map className="w-5 h-5 text-surface-500" />
+            <span>Demand heatmap</span>
+          </Link>
+        )}
+        {isOn('handoff') && (
+          <Link href="/app/profile/trusted-drivers" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
+            <Users className="w-5 h-5 text-surface-500" />
+            <span>Trusted colleagues</span>
+          </Link>
+        )}
+        {isOn('paidPlans') && (
+          <Link href="/app/upgrade" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
+            <Crown className="w-5 h-5 text-surface-500" />
+            <span>Upgrade plan</span>
+          </Link>
+        )}
         <Link href="/app/settings" className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-900 transition-colors text-surface-300">
           <Settings className="w-5 h-5 text-surface-500" />
           <span>Settings</span>

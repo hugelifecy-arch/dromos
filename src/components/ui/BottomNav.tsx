@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Car, PlusCircle, MessageCircle, User } from 'lucide-react';
 import { ROUTES } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
 
 const navItems = [
   { href: ROUTES.rides, icon: Car, label: 'Legs' },
   { href: ROUTES.feed, icon: Home, label: 'Feed' },
   { href: ROUTES.post, icon: PlusCircle, label: 'Post' },
-  { href: ROUTES.messages, icon: MessageCircle, label: 'Chat' },
+  ...(isOn('chat') ? [{ href: ROUTES.messages, icon: MessageCircle, label: 'Chat' }] : []),
   { href: ROUTES.profile, icon: User, label: 'Profile' },
 ];
 

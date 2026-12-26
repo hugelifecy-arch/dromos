@@ -4,6 +4,7 @@ export const metadata = { title: 'Feed' };
 import { createClient } from '@/lib/supabase-server';
 import { Bell, Search, Map, Plane } from 'lucide-react';
 import { APP_NAME } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
 import Link from 'next/link';
 import FeedClient from '@/components/feed/FeedClient';
 
@@ -59,15 +60,21 @@ export default async function FeedPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-white">{APP_NAME}</h1>
           <div className="flex items-center gap-2">
-            <Link href="/app/heatmap" aria-label="Heatmap" className="p-1.5 text-surface-400 hover:text-white transition-colors">
-              <Map className="w-5 h-5" />
-            </Link>
-            <Link href="/app/flights" aria-label="Flights" className="p-1.5 text-surface-400 hover:text-white transition-colors">
-              <Plane className="w-5 h-5" />
-            </Link>
-            <Link href="/app/drivers" aria-label="Drivers" className="p-1.5 text-surface-400 hover:text-white transition-colors">
-              <Search className="w-5 h-5" />
-            </Link>
+            {isOn('demandMap') && (
+              <Link href="/app/heatmap" aria-label="Heatmap" className="p-1.5 text-surface-400 hover:text-white transition-colors">
+                <Map className="w-5 h-5" />
+              </Link>
+            )}
+            {isOn('flights') && (
+              <Link href="/app/flights" aria-label="Flights" className="p-1.5 text-surface-400 hover:text-white transition-colors">
+                <Plane className="w-5 h-5" />
+              </Link>
+            )}
+            {isOn('driverDirectory') && (
+              <Link href="/app/drivers" aria-label="Drivers" className="p-1.5 text-surface-400 hover:text-white transition-colors">
+                <Search className="w-5 h-5" />
+              </Link>
+            )}
             <Link href="/app/notifications" aria-label="Notifications" className="p-1.5 text-surface-400 hover:text-white transition-colors relative">
               <Bell className="w-5 h-5" />
             </Link>

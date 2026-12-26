@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { Bell, CheckCheck } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
+import { isOn } from '@/lib/config/features';
 import MarkReadButton from './MarkReadButton';
 import HandoffActions from './HandoffActions';
 
@@ -25,10 +26,11 @@ const NOTIFICATION_ICONS: Record<string, string> = {
   handoff_expired: '⌛',
 };
 
-function getNotificationLink(data: Record<string, unknown>): string {
-  if (data.leg_id) return `/app/ride/${data.leg_id}`;
-  if (data.conversation_id) return `/app/messages/${data.conversation_id}`;
-  return '/app/notifications';
+// The page that a notice leads to. Null when it has none, or when that page is switched off.
+function getNotificationLink(data: Record<string, unknown>): string | null {
+  if (data.leg_id && isOn('jobDetails')) return `/app/ride/${data.leg_id}`;
+  if (data.conversation_id && isOn('chat')) return `/app/messages/${data.conversation_id}`;
+  return null;
 }
 
 export default async function NotificationsPage() {
@@ -64,32 +66,33 @@ export default async function NotificationsPage() {
           const icon = NOTIFICATION_ICONS[notif.type] || '🔔';
           const link = getNotificationLink(notif.data || {});
           const data = (notif.data ?? {}) as Record<string, unknown>;
-          const isHandoffProposal = notif.type === 'handoff_proposed' && typeof data.proposal_id === 'string';
+          const isHandoffProposal =
+            isOn('handoff') && notif.type === 'handoff_proposed' && typeof data.proposal_id === 'string';
 
-          return (
-            <Link key={notif.id} href={link}>
-              <div className={`flex items-start gap-3 p-4 hover:bg-surface-900/50 transition-colors ${!notif.is_read ? 'bg-brand-500/5' : ''}`}>
-                <span className="text-xl flex-shrink-0 mt-0.5">{icon}</span>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm ${!notif.is_read ? 'text-white font-medium' : 'text-surface-300'}`}>
-                    {notif.title}
-                  </p>
-                  {notif.body && (
-                    <p className="text-xs text-surface-500 mt-0.5 truncate">{notif.body}</p>
-                  )}
-                  <time className="text-[10px] text-surface-600 mt-1 block">
-                    {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}
-                  </time>
-                </div>
-                {isHandoffProposal && (
-                  <HandoffActions proposalId={data.proposal_id as string} />
+          const row = (
+            <div className={`flex items-start gap-3 p-4 ${link ? 'hover:bg-surface-900/50 transition-colors' : ''} ${!notif.is_read ? 'bg-brand-500/5' : ''}`}>
+              <span className="text-xl flex-shrink-0 mt-0.5">{icon}</span>
+              <div className="flex-1 min-w-0">
+                <p className={`text-sm ${!notif.is_read ? 'text-white font-medium' : 'text-surface-300'}`}>
+                  {notif.title}
+                </p>
+                {notif.body && (
+                  <p className={`text-xs text-surface-500 mt-0.5 ${link ? 'truncate' : ''}`}>{notif.body}</p>
                 )}
-                {!notif.is_read && !isHandoffProposal && (
-                  <div className="w-2 h-2 bg-brand-500 rounded-full flex-shrink-0 mt-2" />
-                )}
+                <time className="text-[10px] text-surface-600 mt-1 block">
+                  {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}
+                </time>
               </div>
-            </Link>
+              {isHandoffProposal && (
+                <HandoffActions proposalId={data.proposal_id as string} />
+              )}
+              {!notif.is_read && !isHandoffProposal && (
+                <div className="w-2 h-2 bg-brand-500 rounded-full flex-shrink-0 mt-2" />
+              )}
+            </div>
           );
+
+          return link ? <Link key={notif.id} href={link}>{row}</Link> : <div key={notif.id}>{row}</div>;
         })}
 
         {(!notifications || notifications.length === 0) && (

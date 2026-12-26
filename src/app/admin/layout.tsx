@@ -1,16 +1,17 @@
 import Link from 'next/link';
 import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
+import { isOn } from '@/lib/config/features';
 import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2 } from 'lucide-react';
 
 const adminNav = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/users', icon: Users, label: 'Users' },
-  { href: '/admin/verifications', icon: ShieldCheck, label: 'Verifications' },
-  { href: '/admin/tenants', icon: Building2, label: 'Tenants' },
-  { href: '/admin/rides', icon: Car, label: 'Rides' },
-  { href: '/admin/reports', icon: Flag, label: 'Reports' },
-  { href: '/admin/subscriptions', icon: CreditCard, label: 'Subscriptions' },
-  { href: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
+  ...(isOn('licenceApproval') ? [{ href: '/admin/verifications', icon: ShieldCheck, label: 'Verifications' }] : []),
+  ...(isOn('hotels') ? [{ href: '/admin/tenants', icon: Building2, label: 'Tenants' }] : []),
+  ...(isOn('oldTrips') ? [{ href: '/admin/rides', icon: Car, label: 'Rides' }] : []),
+  ...(isOn('reports') ? [{ href: '/admin/reports', icon: Flag, label: 'Reports' }] : []),
+  ...(isOn('paidPlans') ? [{ href: '/admin/subscriptions', icon: CreditCard, label: 'Subscriptions' }] : []),
+  ...(isOn('oldTrips') ? [{ href: '/admin/analytics', icon: BarChart3, label: 'Analytics' }] : []),
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
