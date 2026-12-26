@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { MapPinOff } from 'lucide-react';
+import { AFTER_LOGIN } from '@/lib/constants';
 
+// Also stands for everything that is switched off in src/lib/config/features.ts
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-surface-950 flex items-center justify-center px-4">
@@ -10,14 +12,22 @@ export default function NotFound() {
         </div>
         <h2 className="text-xl font-bold text-white mb-2">Page not found</h2>
         <p className="text-sm text-surface-400 mb-6">
-          This route doesn&apos;t exist. Maybe the leg was already taken.
+          This page does not exist, or it is not open yet.
         </p>
-        <Link
-          href="/app/feed"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-colors"
-        >
-          Back to Feed
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-colors"
+          >
+            Start page
+          </Link>
+          <Link
+            href={AFTER_LOGIN}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-surface-800 hover:bg-surface-700 text-surface-300 font-medium rounded-xl transition-colors"
+          >
+            Open the app
+          </Link>
+        </div>
       </div>
     </div>
   );

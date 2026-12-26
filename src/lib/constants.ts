@@ -53,4 +53,7 @@ export const ROUTES = {
   admin: '/admin',
 } as const;
 
+// First page after the login
+export const AFTER_LOGIN = ROUTES.feed;
+
 export const AVATAR_PLACEHOLDER = 'https://api.dicebear.com/7.x/initials/svg?seed=';

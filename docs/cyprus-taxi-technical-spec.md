@@ -32,7 +32,6 @@ grouped by strategy pillar:
 | Real-time updates | `src/lib/hooks/useRealtimeLegs.ts` (Supabase Realtime) |
 | Corporate accounts | `src/app/app/corporate/page.tsx` |
 | Community feed | `006_feed_community.sql`, `src/app/app/feed` |
-| Beta gating | `src/lib/config/beta.ts` |
 
 ### 1.2 Spec-era deliverables (migrations 009–016)
 

@@ -1,7 +1,24 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isSwitchedOff } from '@/lib/config/features';
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Functions that are switched off answer "not found", before the login check and without Supabase
+  if (isSwitchedOff(pathname)) {
+    if (pathname.startsWith('/api')) {
+      return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    }
+    // No page can ever have this address, so the app shows not-found.tsx with status 404
+    return NextResponse.rewrite(new URL('/_switched-off', request.url));
+  }
+
+  // The open server addresses do their own checks
+  if (pathname.startsWith('/api')) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request: { headers: request.headers } });
 
   const supabase = createServerClient(
@@ -29,12 +46,12 @@ export async function middleware(request: NextRequest) {
   const { data: { session } } = await supabase.auth.getSession();
 
   // Protected routes — redirect to login if not authenticated
-  if (request.nextUrl.pathname.startsWith('/app') && !session) {
+  if (pathname.startsWith('/app') && !session) {
     return NextResponse.redirect(new URL('/auth/login', request.url));
   }
 
   // Admin routes — check admin status
-  if (request.nextUrl.pathname.startsWith('/admin')) {
+  if (pathname.startsWith('/admin')) {
     if (!session) {
       return NextResponse.redirect(new URL('/auth/login', request.url));
     }
@@ -50,7 +67,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Already logged in — redirect away from auth pages
-  if (request.nextUrl.pathname.startsWith('/auth/login') && session) {
+  if (pathname.startsWith('/auth/login') && session) {
     return NextResponse.redirect(new URL('/app/feed', request.url));
   }
 
@@ -58,5 +75,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/app/:path*', '/admin/:path*', '/auth/:path*'],
+  matcher: ['/app/:path*', '/admin/:path*', '/auth/:path*', '/concierge/:path*', '/api/:path*'],
 };
