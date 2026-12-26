@@ -103,7 +103,8 @@ test('the cookies go also when the sign-in service cannot be reached', async (t)
   assert.deepEqual(requests, []);
 });
 
-test('the cookies go also when the sign-in service gives no answer within five seconds', async (t) => {
+// With a limit of its own, so that `npm test` also ends when Sign Out waits for ever.
+test('the cookies go also when the sign-in service gives no answer within five seconds', { timeout: 10_000 }, async (t) => {
   const { requests } = await startService(t, () => {});
   const start = performance.now();
   const response = await signOut(SIGNED_IN);
