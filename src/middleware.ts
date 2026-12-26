@@ -8,7 +8,8 @@ export async function middleware(request: NextRequest) {
 
   // Functions that are switched off answer "not found", before the login check and without Supabase
   if (isSwitchedOff(pathname)) {
-    if (pathname.startsWith('/api')) {
+    // Also for a form (POST): Next would hand it on to the page that owns it, and that page is closed
+    if (pathname.startsWith('/api') || request.method === 'POST') {
       return NextResponse.json({ error: 'not_found' }, { status: 404 });
     }
     // No page can ever have this address, so the app shows not-found.tsx with status 404

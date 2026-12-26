@@ -71,6 +71,15 @@ test('a switched-off page leads to an address without a page, without Supabase s
   }
 });
 
+test('a form sent to a switched-off page gets the answer 404 at once and is not handed on', async () => {
+  withoutSettings();
+  for (const address of OFF_PAGES) {
+    const response = await middleware(request(address, { method: 'POST' }));
+    assert.equal(response.status, 404, address);
+    assert.equal(response.headers.get('x-middleware-rewrite'), null, address);
+  }
+});
+
 test('a switched-off server address answers 404 with JSON for every method, without Supabase settings', async () => {
   withoutSettings();
   for (const address of OFF_SERVER_ADDRESSES) {
