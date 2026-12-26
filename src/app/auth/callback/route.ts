@@ -33,13 +33,13 @@ export async function GET(request: Request) {
       // Check if profile is complete (has phone number)
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        const { data: profile } = await supabase
+        const { data: profile, error: notLoaded } = await supabase
           .from('profiles')
           .select('phone')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
-        if (!profile?.phone) {
+        if (!notLoaded && !profile?.phone) {
           return new NextResponse(null, { status: 307, headers: { location: '/auth/onboarding' } });
         }
       }
