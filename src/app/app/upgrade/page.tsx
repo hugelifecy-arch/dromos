@@ -42,7 +42,6 @@ const plans = [
     features: [
       'Everything in Plus',
       `Only ${(COMMISSION_RATES.pro * 100).toFixed(0)}% commission`,
-      'Verified badge',
       'Corporate account access',
       'Priority support',
       'Advanced analytics',
