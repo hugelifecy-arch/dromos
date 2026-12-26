@@ -4,7 +4,9 @@ import { createClient } from '@/lib/supabase-server';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, LogOut, Bell } from 'lucide-react';
 import Link from 'next/link';
+import ContactLinks from '@/components/ui/ContactLinks';
 import { isOn } from '@/lib/config/features';
+import { getOperator } from '@/lib/config/operator';
 
 interface DriverVerification {
   licence_number: string;
@@ -71,6 +73,8 @@ export default async function SettingsPage() {
     .maybeSingle() as { data: DriverVerification | null; error: Error | null };
   // Without this, a failed request would look like an account without licence details
   if (error) throw error;
+
+  const operator = getOperator();
 
   return (
     <div className="max-w-lg mx-auto">
@@ -172,6 +176,15 @@ export default async function SettingsPage() {
               <Bell className="w-5 h-5" />
               <span>Notification Preferences</span>
             </Link>
+          </section>
+        )}
+
+        {/* Contact */}
+        {operator && (
+          <section className="p-6 border-b border-surface-800">
+            <h2 className="text-lg font-semibold text-white mb-4">Contact</h2>
+            <p className="text-surface-300">To change your licence details or to delete your account, call or write to us:</p>
+            <ContactLinks operator={operator} />
           </section>
         )}
 

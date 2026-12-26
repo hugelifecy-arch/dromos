@@ -118,8 +118,8 @@ export default async function ProfilePage() {
           >
             <ShieldCheck className="w-5 h-5 text-brand-400 flex-shrink-0" />
             <div className="flex-1">
-              <p className="text-white font-medium text-sm">Get verified</p>
-              <p className="text-surface-400 text-xs">Submit your Cyprus taxi licence to post and accept legs.</p>
+              <p className="text-white font-medium text-sm">Licence check</p>
+              <p className="text-surface-400 text-xs">Send your licence details. A person checks them, then your profile shows the badge.</p>
             </div>
           </Link>
         </div>
@@ -133,7 +133,7 @@ export default async function ProfilePage() {
             <ShieldAlert className="w-5 h-5 text-red-400 flex-shrink-0" />
             <div className="flex-1">
               <p className="text-white font-medium text-sm">Verification rejected</p>
-              <p className="text-surface-400 text-xs">Tap to view the reason and next steps.</p>
+              <p className="text-surface-400 text-xs">Tap to read the answer.</p>
             </div>
           </Link>
         </div>
