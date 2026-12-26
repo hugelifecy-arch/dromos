@@ -60,6 +60,8 @@ export default function RidesPage() {
       } catch (error) {
         if (outdated) return;
         console.error('The list of legs could not be loaded:', error);
+        // A list for these filters stays on the screen while a newer request waits or is on its way: that one decides
+        if (shown && (timer || number < asked)) return;
         show('failed');
       }
     };
