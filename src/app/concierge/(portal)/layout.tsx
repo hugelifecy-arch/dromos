@@ -13,6 +13,7 @@ import { Building2 } from 'lucide-react';
 
 export const metadata = {
   title: 'Dromos Concierge',
+  robots: { index: false, follow: false },
 };
 
 export default function ConciergeLayout({ children }: { children: React.ReactNode }) {

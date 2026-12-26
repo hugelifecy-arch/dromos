@@ -1,11 +1,14 @@
 // Tests for what search engines and shared links see: robots.txt, the site
-// map, the manifest, titles and descriptions.
+// map, the manifest, titles and descriptions. And that they leave the private
+// areas alone.
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
 
+import nextConfig from '../../next.config';
 import { APP_DESCRIPTION, SITE_URL } from '@/lib/constants';
 import { START_PAGE_TEXTS } from '@/lib/content/start-page';
 import { metadata as englishPage } from './en/page';
@@ -72,6 +75,29 @@ test('root layout: true title and description, nothing about robots, key words o
   assert.equal(metadata.openGraph?.description, APP_DESCRIPTION);
   assert.equal(String(metadata.metadataBase), `${SITE_URL}/`);
   for (const name of ['robots', 'keywords', 'icons', 'twitter']) assert.ok(!(name in metadata), name);
+});
+
+test('private areas: every answer says noindex, also a redirect or "not found", the start pages do not', async () => {
+  const robotsTag = async (address: string) =>
+    (await unstable_getResponseFromNextConfig({ url: `${SITE_URL}${address}`, nextConfig })).headers.get('x-robots-tag');
+
+  for (const address of [
+    // Pages, and addresses that lead a visitor to the login
+    '/app', '/app/rides', '/app/driver/1', '/admin', '/admin/users', '/auth/login', '/auth/callback', '/auth/logout',
+    // Switched off or never there
+    '/app/airport', '/auth/register', '/concierge', '/concierge/embed/hotel', '/j/abc', '/app/nothing/here',
+    '/api/empty-legs', '/api/nothing',
+  ]) {
+    assert.equal(await robotsTag(address), 'noindex, nofollow', address);
+  }
+  for (const address of ['/', '/en', '/robots.txt', '/sitemap.xml', '/apple']) assert.equal(await robotsTag(address), null, address);
+});
+
+test('private areas: their layouts say the same in the page itself', async () => {
+  for (const area of ['app', 'admin', 'auth', 'concierge/(portal)']) {
+    const { metadata } = await import(`./${area}/layout`);
+    assert.deepEqual(metadata?.robots, { index: false, follow: false }, area);
+  }
 });
 
 test('manifest: the same name and description as the root layout', () => {

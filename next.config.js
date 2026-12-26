@@ -32,6 +32,11 @@ const nextConfig = {
         source,
         headers: [{ key: 'Cache-Control', value: 'no-store' }],
       })),
+      // Search engines leave the private areas alone. This also reaches redirects and "not found".
+      ...['/app', '/admin', '/auth', '/concierge', '/api', '/j'].map((area) => ({
+        source: `${area}/:path*`,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
     ];
   },
 };

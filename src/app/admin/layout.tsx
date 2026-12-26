@@ -1,8 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 import { isOn } from '@/lib/config/features';
 import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
 import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2, Phone } from 'lucide-react';
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // "as const" keeps every address as it is written, so that the build can check it
 const adminNav = [

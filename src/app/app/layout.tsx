@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import BottomNav from '@/components/ui/BottomNav';
 import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
 import { ToastProvider } from '@/components/ui/Toast';
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   // The div is the outer one: with the provider around it the page sometimes did not match the HTML of the
