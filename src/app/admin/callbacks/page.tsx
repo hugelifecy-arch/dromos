@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
+import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
 import { CALLBACK_FORM_TEXTS } from '@/lib/content/callback-form';
 import { deleteCallback, isLate, listCallbacks, setCalled, type CallbackEntry } from '@/lib/services/callback/office';
@@ -13,6 +14,7 @@ const BUTTON = 'inline-flex items-center gap-2 px-4 py-3 text-sm font-medium rou
 
 export default function CallbacksPage() {
   const supabase = createClient();
+  const router = useRouter();
   const [entries, setEntries] = useState<CallbackEntry[] | 'loading' | 'failed'>('loading');
 
   const load = useCallback(async () => {
@@ -30,10 +32,16 @@ export default function CallbacksPage() {
   }, [load]);
 
   // The row as the database has it now, or null when it is deleted. It keeps its place until the list is loaded again.
-  const change = (id: string, changed: CallbackEntry | null) =>
+  const change = (id: string, changed: CallbackEntry | null) => {
     setEntries((list) =>
       typeof list === 'string' ? list : list.flatMap((entry) => (entry.id === id ? changed ?? [] : entry)),
     );
+    router.refresh();
+  };
+
+  // The dashboard counts again after every change. A quick step back would stop that, so it also counts when the list
+  // is left.
+  useEffect(() => () => router.refresh(), [router]);
 
   return (
     <div className="p-6">

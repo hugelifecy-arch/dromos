@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test, type TestContext } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import React, { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -95,9 +96,10 @@ after(() => {
 
 function openList(t: TestContext) {
   t.mock.method(console, 'error', () => {});
+  const refresh = t.mock.fn();
   const page = fakeDocument.createElement('main');
   const root = createRoot(page as never);
-  root.render(createElement(CallbacksPage));
+  root.render(createElement(AppRouterContext.Provider, { value: { refresh } as never }, createElement(CallbacksPage)));
   t.after(() => {
     root.unmount();
     entry.called_at = null;
@@ -127,6 +129,8 @@ function openList(t: TestContext) {
         text.parentNode?.removeChild(text);
       }
     },
+    leave: () => root.unmount(),
+    refreshed: () => refresh.mock.callCount(),
   };
 }
 
@@ -157,4 +161,22 @@ test('translated by the browser: a list that could not be loaded', async (t) => 
   broken = false;
   press('Try again.');
   await shows('Μαρία', false);
+});
+
+test('the dashboard counts again after every change and when the list is left', async (t) => {
+  const { shows, press, leave, refreshed } = openList(t);
+  await shows('Μαρία', false);
+  press('Called');
+  await shows('Μαρία', true);
+  assert.equal(refreshed(), 1);
+  broken = true;
+  press('Called');
+  await shows('That did not work. Try again.', true);
+  assert.equal(refreshed(), 1);
+  broken = false;
+  press('Delete');
+  await shows('No numbers yet.');
+  assert.equal(refreshed(), 2);
+  leave();
+  assert.equal(refreshed(), 3);
 });
