@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
 import { ArrowLeft, Image as ImageIcon, X } from 'lucide-react';
 import Link from 'next/link';
+import { ROUTES } from '@/lib/constants';
 
 const POST_TYPES = [
   { value: 'general', label: 'General' },
@@ -16,10 +17,11 @@ const POST_TYPES = [
 export default function PostPage() {
   const router = useRouter();
   const supabase = createClient();
+  // The address says which form is open: /app/post or /app/post?tab=leg
+  const tab = useSearchParams().get('tab') === 'leg' ? 'leg' : 'post';
   const [content, setContent] = useState('');
   const [postType, setPostType] = useState('general');
   const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState<'post' | 'leg'>('post');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -42,6 +44,10 @@ export default function PostPage() {
     special_requirements: '',
     notes: '',
   });
+
+  function openTab(name: 'post' | 'leg') {
+    window.history.replaceState(null, '', name === 'leg' ? `${ROUTES.post}?tab=leg` : ROUTES.post);
+  }
 
   function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -185,13 +191,13 @@ export default function PostPage() {
       {/* Tabs */}
       <div className="flex border-b border-surface-800">
         <button
-          onClick={() => setTab('post')}
+          onClick={() => openTab('post')}
           className={`flex-1 py-3 text-sm font-medium transition-colors ${tab === 'post' ? 'text-white border-b-2 border-brand-500' : 'text-surface-500'}`}
         >
           Feed Post
         </button>
         <button
-          onClick={() => setTab('leg')}
+          onClick={() => openTab('leg')}
           className={`flex-1 py-3 text-sm font-medium transition-colors ${tab === 'leg' ? 'text-white border-b-2 border-brand-500' : 'text-surface-500'}`}
         >
           Post a Leg
