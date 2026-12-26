@@ -77,7 +77,7 @@ export default async function NotificationsPage() {
                   {notif.title}
                 </p>
                 {notif.body && (
-                  <p className={`text-xs text-surface-500 mt-0.5 ${link ? 'truncate' : ''}`}>{notif.body}</p>
+                  <p className={`text-xs text-surface-500 mt-0.5 ${link ? 'truncate' : 'break-words'}`}>{notif.body}</p>
                 )}
                 <time className="text-[10px] text-surface-600 mt-1 block">
                   {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true })}
