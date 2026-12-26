@@ -356,7 +356,7 @@ To switch a function off, go the same way back.
 | `fleet` | Fleet board |
 | `handoff` | Handing a leg to a trusted colleague |
 | `paidPlans` | Paid plans, payments and the price page |
-| `driverDirectory` | Search for drivers (the page of one driver is open) |
+| `driverDirectory` | Search for drivers (the page of one driver is open). Its badge and its search by district use the licence details, which other drivers cannot open |
 | `jobDetails` | Page of one leg, and taking a leg (the list of legs is open) |
 | `chat` | Messages between drivers |
 | `priceOffers` | Price offers inside the messages |
@@ -431,13 +431,13 @@ needs a new build.
 **What the office does by hand, in the Supabase dashboard:**
 
 - **Check a licence.** The page for it is switched off (`licenceApproval`), and
-  no message comes in. In the table `driver_verification` the word `pending`
-  means that somebody waits. To accept, write `approved` into
-  `verification_status`, and in the table `profiles` set `is_verified` to true
-  for the same person. To refuse, write `rejected`, into `rejection_reason` one
-  sentence for the driver, and set `is_verified` to false. The licence page
-  shows the answer at once. Other drivers see the badge as long as `is_verified`
-  is true.
+  no message comes in. The number "Waiting applications" on `/admin` says how
+  many wait. In the table `driver_verification` they have the word `pending`. To
+  accept, write `approved` into `verification_status`, and in the table
+  `profiles` set `is_verified` to true for the same person. To refuse, write
+  `rejected`, into `rejection_reason` one sentence for the driver, and set
+  `is_verified` to false. The licence page shows the answer at once. Other
+  drivers see the badge as long as `is_verified` is true.
 - **Change licence details.** Correct them in the same row of
   `driver_verification`. When the driver shall send them again, set
   `is_verified` to false and delete the row: then the form is back.
@@ -454,8 +454,10 @@ needs a new build.
 **To open the registration again:**
 
 1. The owner decides. The start page names the two conditions.
-2. Make `src/app/auth/register/page.tsx` say only what happens. Today it
-   promises an answer within 24 hours and asks for two photos of the licence.
+2. Make `src/app/auth/register/page.tsx` work, or take it out. No page leads
+   to it. While new accounts have to confirm their e-mail address, its last
+   step does not store the licence details. It also promises an answer within
+   24 hours and asks for two photos of the licence.
 3. Switch `registration` on as described in §9. "Sign Up" and Google come back
    to the login page by themselves. Google needs its own setting in the Supabase
    dashboard, under Authentication. Without it take the button out.
