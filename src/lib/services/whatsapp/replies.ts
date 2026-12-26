@@ -10,6 +10,7 @@
 // - Never say "ride-share" or "carpool". This is an empty-leg marketplace for
 //   licensed drivers only.
 
+import { isOn } from '@/lib/config/features';
 import type { PostLegData } from './parser';
 
 export type BotLocale = 'el' | 'en';
@@ -159,8 +160,10 @@ export function publishedReply(
   askingPriceEur: number,
   appUrl: string,
   locale: BotLocale = 'el',
+  jobDetails = isOn('jobDetails'),
 ): string {
-  const url = `${appUrl.replace(/\/$/, '')}/app/rides/${legId}`;
+  // The page of one leg has a switch. While it is off, the link opens the list
+  const url = appUrl.replace(/\/$/, '') + (jobDetails ? `/app/ride/${legId}` : '/app/rides');
   return locale === 'el'
     ? `Δημοσιεύτηκε. ✔\n` +
         `Τιμή €${askingPriceEur.toFixed(2)}\n` +

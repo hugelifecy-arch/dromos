@@ -15,6 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AFTER_LOGIN } from '@/lib/constants';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -180,7 +181,7 @@ export default function HeatmapPage() {
   return (
     <div className="max-w-lg mx-auto h-screen flex flex-col">
       <header className="bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 flex items-center gap-3 z-40">
-        <Link href="/app" className="p-1 text-surface-400 hover:text-white">
+        <Link href={AFTER_LOGIN} aria-label="Back to the legs" className="p-1 text-surface-400 hover:text-white">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <MapPin className="w-5 h-5 text-brand-400" />
