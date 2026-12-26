@@ -1,11 +1,12 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { AFTER_LOGIN } from '@/lib/constants';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/app/feed';
+  const next = searchParams.get('next') ?? AFTER_LOGIN;
 
   if (code) {
     const cookieStore = await cookies();

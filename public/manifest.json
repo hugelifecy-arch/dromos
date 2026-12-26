@@ -2,7 +2,7 @@
   "name": "Dromos — Cyprus Taxi Marketplace",
   "short_name": "Dromos",
   "description": "Buy and sell empty taxi legs in Cyprus",
-  "start_url": "/app/feed",
+  "start_url": "/app/rides",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#020617",

@@ -53,7 +53,7 @@ export const ROUTES = {
   admin: '/admin',
 } as const;
 
-// First page after the login
-export const AFTER_LOGIN = ROUTES.feed;
+// First page after the login. `start_url` in public/manifest.json must say the same.
+export const AFTER_LOGIN = ROUTES.rides;
 
 export const AVATAR_PLACEHOLDER = 'https://api.dicebear.com/7.x/initials/svg?seed=';

@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSwitchedOff } from '@/lib/config/features';
+import { AFTER_LOGIN } from '@/lib/constants';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -62,13 +63,13 @@ export async function middleware(request: NextRequest) {
       .single();
 
     if (!admin) {
-      return NextResponse.redirect(new URL('/app/feed', request.url));
+      return NextResponse.redirect(new URL(AFTER_LOGIN, request.url));
     }
   }
 
   // Already logged in — redirect away from auth pages
   if (pathname.startsWith('/auth/login') && session) {
-    return NextResponse.redirect(new URL('/app/feed', request.url));
+    return NextResponse.redirect(new URL(AFTER_LOGIN, request.url));
   }
 
   return response;

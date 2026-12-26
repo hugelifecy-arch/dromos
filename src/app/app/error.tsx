@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Car } from 'lucide-react';
 import Link from 'next/link';
+import { AFTER_LOGIN } from '@/lib/constants';
 
 export default function AppError({
   error,
@@ -34,11 +35,11 @@ export default function AppError({
             Retry
           </button>
           <Link
-            href="/app/feed"
+            href={AFTER_LOGIN}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-surface-800 hover:bg-surface-700 text-surface-300 font-medium rounded-xl transition-colors text-sm"
           >
-            <Home className="w-4 h-4" />
-            Feed
+            <Car className="w-4 h-4" />
+            Legs
           </Link>
         </div>
       </div>

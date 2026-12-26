@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase-server';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Star, Car, Calendar, MapPin, MessageCircle } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
-import { AVATAR_PLACEHOLDER } from '@/lib/constants';
+import { AVATAR_PLACEHOLDER, ROUTES } from '@/lib/constants';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import FollowButton from '@/components/feed/FollowButton';
 import LikeButton from '@/components/feed/LikeButton';
@@ -72,7 +72,7 @@ export default async function DriverProfilePage({ params }: { params: Promise<{ 
   return (
     <div className="max-w-lg mx-auto">
       <header className="sticky top-0 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 z-40 flex items-center gap-3">
-        <Link href="/app/feed" className="p-1 text-surface-400 hover:text-white">
+        <Link href={ROUTES.rides} aria-label="Back to the legs" className="p-1 text-surface-400 hover:text-white">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <h1 className="text-xl font-bold text-white">{profile.full_name}</h1>

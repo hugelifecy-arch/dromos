@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase-browser';
-import { APP_NAME } from '@/lib/constants';
+import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 import Link from 'next/link';
 
 export default function LoginPage() {
@@ -31,7 +31,7 @@ export default function LoginPage() {
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError(error.message);
-      else window.location.href = '/app/feed';
+      else window.location.href = AFTER_LOGIN;
     }
     setLoading(false);
   }

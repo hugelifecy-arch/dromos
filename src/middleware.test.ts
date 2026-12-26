@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { NextRequest } from 'next/server';
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { FEATURES } from './lib/config/features';
+import { AFTER_LOGIN } from './lib/constants';
 import { config, middleware } from './middleware';
 
 const FEATURE_LIST = Object.values(FEATURES);
@@ -98,4 +99,15 @@ test('an open server address passes at once with its body', async () => {
 test('a visitor on the list goes to the login', async (t) => {
   await startSupabase(t);
   assert.equal(redirectTarget(await middleware(request('/app/rides'))), '/auth/login');
+});
+
+test('somebody who is signed in goes from the login to the list, and so does a driver from the office', async (t) => {
+  const requests = await startSupabase(t);
+  assert.equal(AFTER_LOGIN, '/app/rides');
+  for (const address of ['/auth/login', '/admin/users']) {
+    const response = await middleware(request(address, { headers: signedIn() }));
+    assert.equal(redirectTarget(response), AFTER_LOGIN, address);
+  }
+  assert.equal(requests.length, 1);
+  assert.match(requests[0], /^GET \/rest\/v1\/admin_users\?/);
 });

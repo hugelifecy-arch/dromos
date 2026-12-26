@@ -6,8 +6,8 @@ import { Home, Car, PlusCircle, MessageCircle, User } from 'lucide-react';
 import { ROUTES } from '@/lib/constants';
 
 const navItems = [
-  { href: ROUTES.feed, icon: Home, label: 'Feed' },
   { href: ROUTES.rides, icon: Car, label: 'Legs' },
+  { href: ROUTES.feed, icon: Home, label: 'Feed' },
   { href: ROUTES.post, icon: PlusCircle, label: 'Post' },
   { href: ROUTES.messages, icon: MessageCircle, label: 'Chat' },
   { href: ROUTES.profile, icon: User, label: 'Profile' },
@@ -15,6 +15,8 @@ const navItems = [
 
 export default function BottomNav() {
   const pathname = usePathname();
+  // The settings are opened from the profile and have no entry of their own
+  const place = pathname.startsWith('/app/settings') ? ROUTES.profile : pathname;
 
   return (
     <nav
@@ -24,7 +26,7 @@ export default function BottomNav() {
     >
       <div className="flex items-center justify-around max-w-lg mx-auto h-16">
         {navItems.map(({ href, icon: Icon, label }) => {
-          const isActive = pathname === href || (href !== ROUTES.feed && pathname.startsWith(href));
+          const isActive = place === href || place.startsWith(`${href}/`);
           const isPost = href === ROUTES.post;
 
           return (
@@ -41,7 +43,7 @@ export default function BottomNav() {
                   : 'text-surface-500 hover:text-surface-300'
               }`}
             >
-              {isActive && !isPost && (
+              {isActive && (
                 <span className="absolute -top-[1px] left-1/2 -translate-x-1/2 w-5 h-0.5 bg-brand-500 rounded-full" />
               )}
               <Icon className={`${isPost ? 'w-7 h-7' : 'w-5 h-5'} transition-transform`} strokeWidth={isActive ? 2.5 : 2} />

@@ -171,7 +171,7 @@ export default function PostPage() {
     });
 
     if (res.ok) {
-      router.push('/app/feed');
+      router.push(ROUTES.rides);
     } else {
       const payload = await res.json().catch(() => null);
       setValidationError(payload?.message ?? payload?.error ?? 'Failed to create empty leg. Please try again.');
@@ -182,7 +182,7 @@ export default function PostPage() {
   return (
     <div className="max-w-lg mx-auto">
       <header className="sticky top-0 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800 px-4 py-3 z-40 flex items-center gap-3">
-        <Link href="/app/feed" className="p-1 text-surface-400 hover:text-white">
+        <Link href={ROUTES.rides} aria-label="Back to the legs" className="p-1 text-surface-400 hover:text-white">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <h1 className="text-xl font-bold text-white">Create</h1>

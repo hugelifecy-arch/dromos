@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { APP_NAME } from '@/lib/constants';
+import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2 } from 'lucide-react';
 
 const adminNav = [
@@ -35,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
         <div className="mt-8 pt-4 border-t border-surface-800">
           <Link
-            href="/app/feed"
+            href={AFTER_LOGIN}
             className="text-xs text-surface-500 hover:text-surface-300 transition-colors"
           >
             &larr; Back to App

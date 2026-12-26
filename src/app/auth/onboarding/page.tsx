@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-browser';
-import { APP_NAME } from '@/lib/constants';
+import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -46,7 +46,7 @@ export default function OnboardingPage() {
     // Create free subscription record
     await supabase.from('subscriptions').insert({ user_id: user.id, tier: 'free' });
 
-    router.push('/app/feed');
+    router.push(AFTER_LOGIN);
   }
 
   return (
