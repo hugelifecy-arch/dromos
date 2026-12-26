@@ -48,7 +48,7 @@ export async function middleware(request: NextRequest) {
   const { data: { session } } = await supabase.auth.getSession();
 
   // Protected routes — redirect to login if not authenticated
-  if (pathname.startsWith('/app') && !session) {
+  if ((pathname.startsWith('/app') || pathname.startsWith('/auth/onboarding')) && !session) {
     return NextResponse.redirect(new URL('/auth/login', request.url));
   }
 
@@ -77,5 +77,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/app/:path*', '/admin/:path*', '/auth/:path*', '/concierge/:path*', '/api/:path*'],
+  matcher: ['/app/:path*', '/admin/:path*', '/auth/:path*', '/concierge/:path*', '/api/:path*', '/pricing/:path*'],
 };

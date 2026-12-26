@@ -7,6 +7,8 @@
 // list in features.test.ts. Its menu entries come back by themselves. More in docs/runbook.md, §9.
 
 export const FEATURES = {
+  // Also "Sign Up" and Google on the login page. The sign-in service has a setting of its own: docs/runbook.md, §10.
+  registration: { on: false, paths: ['/auth/register'] },
   airportQueue: { on: false, paths: ['/app/airport'] },
   demandMap: { on: false, paths: ['/app/heatmap', '/api/heatmap'] },
   flights: { on: false, paths: ['/app/flights', '/api/flights', '/api/flight-matches'] },
@@ -18,7 +20,10 @@ export const FEATURES = {
     on: false,
     paths: ['/app/handoff', '/app/profile/trusted-drivers', '/api/handoff', '/api/trusted-drivers'],
   },
-  paidPlans: { on: false, paths: ['/app/upgrade', '/admin/subscriptions', '/api/subscription', '/api/payments'] },
+  paidPlans: {
+    on: false,
+    paths: ['/pricing', '/app/upgrade', '/admin/subscriptions', '/api/subscription', '/api/payments'],
+  },
   // The page of one driver, /app/driver/<id>, is open.
   driverDirectory: { on: false, paths: ['/app/drivers'] },
   // The list of legs, /app/rides, is open.

@@ -8,8 +8,6 @@ import { FEATURES, isOn, isSwitchedOff, type FeatureKey } from './features';
 const OPEN = [
   '/',
   '/en',
-  '/pricing',
-  '/auth/register',
   '/auth/login',
   '/auth/callback',
   '/auth/logout',

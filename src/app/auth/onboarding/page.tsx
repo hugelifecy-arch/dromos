@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase-browser';
 import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 
@@ -9,6 +10,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [form, setForm] = useState({
     full_name: '',
     phone: '',
@@ -23,9 +25,7 @@ export default function OnboardingPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    setFailed(false);
 
     const updates: Record<string, unknown> = {
       full_name: form.full_name,
@@ -41,11 +41,29 @@ export default function OnboardingPage() {
       updates.car_plate = form.car_plate;
     }
 
-    const { data: saved } = await supabase.from('profiles').update(updates).eq('id', user.id).select('id');
-    // An account without a profile row gets one here
-    if (!saved?.length) await supabase.from('profiles').insert({ id: user.id, email: user.email, ...updates });
+    try {
+      const { data: { user }, error: noUser } = await supabase.auth.getUser();
+      // Without network the session may still be there, so a second try can work
+      if (isAuthRetryableFetchError(noUser)) throw noUser;
+      if (!user) {
+        router.push('/auth/login');
+        return;
+      }
 
-    router.push(AFTER_LOGIN);
+      const { data: saved, error: notUpdated } = await supabase.from('profiles').update(updates).eq('id', user.id).select('id');
+      if (notUpdated) throw notUpdated;
+      // An account without a profile row gets one here
+      if (!saved.length) {
+        const { error: notInserted } = await supabase.from('profiles').insert({ id: user.id, email: user.email, ...updates });
+        if (notInserted) throw notInserted;
+      }
+
+      router.push(AFTER_LOGIN);
+    } catch (error) {
+      console.error('The profile could not be saved:', error);
+      setFailed(true);
+      setLoading(false);
+    }
   }
 
   return (
@@ -77,7 +95,7 @@ export default function OnboardingPage() {
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="w-full bg-surface-800 border border-surface-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="+30 6xx xxx xxxx"
+              placeholder="+357 99 123456"
             />
           </div>
 
@@ -102,7 +120,7 @@ export default function OnboardingPage() {
             />
             <div>
               <p className="text-white font-medium">I&apos;m a licensed Cyprus taxi driver</p>
-              <p className="text-surface-400 text-sm">Add your vehicle below; submit your licence on the next step.</p>
+              <p className="text-surface-400 text-sm">Add your vehicle below. You can send your licence details later in your profile.</p>
             </div>
           </label>
 
@@ -141,6 +159,8 @@ export default function OnboardingPage() {
               </div>
             </div>
           )}
+
+          {failed && <p role="alert" className="text-red-400 text-sm">That did not work. Please try again.</p>}
 
           <button
             type="submit"

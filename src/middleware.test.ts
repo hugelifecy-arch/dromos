@@ -111,9 +111,17 @@ test('Sign Out passes at once, nothing renews the session on the way', async () 
   assert.deepEqual([...response.headers], [['x-middleware-next', '1']]);
 });
 
-test('a visitor on the list goes to the login', async (t) => {
+test('a visitor on the list or on the onboarding page goes to the login', async (t) => {
   await startSupabase(t);
-  assert.equal(redirectTarget(await middleware(request('/app/rides'))), '/auth/login');
+  for (const address of ['/app/rides', '/auth/onboarding']) {
+    assert.equal(redirectTarget(await middleware(request(address))), '/auth/login', address);
+  }
+});
+
+test('the onboarding page opens for somebody who is signed in', async (t) => {
+  await startSupabase(t);
+  const response = await middleware(request('/auth/onboarding', { headers: signedIn() }));
+  assert.equal(response.headers.get('location'), null);
 });
 
 test('somebody who is signed in goes from the login to the list, and so does a driver from the office', async (t) => {
