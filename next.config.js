@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The build stops when a link or the router leads to an address that does not
+  // exist. Forms, requests and redirects are checked in links.test.ts.
+  typedRoutes: true,
   images: {
     remotePatterns: [
       {

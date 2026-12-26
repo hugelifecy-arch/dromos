@@ -17,8 +17,8 @@ export default async function AdminDashboard() {
     .eq('verification_status', 'pending');
 
   const stats = [
-    { label: 'Total Users', value: usersCount || 0, icon: Users, color: 'text-blue-400 bg-blue-400/10', href: '/admin/users' },
-    { label: 'Waiting applications', value: waitingApplications || 0, icon: ShieldCheck, color: 'text-orange-400 bg-orange-400/10', href: isOn('licenceApproval') ? '/admin/verifications' : null },
+    { label: 'Total Users', value: usersCount || 0, icon: Users, color: 'text-blue-400 bg-blue-400/10', href: '/admin/users' as const },
+    { label: 'Waiting applications', value: waitingApplications || 0, icon: ShieldCheck, color: 'text-orange-400 bg-orange-400/10', href: isOn('licenceApproval') ? '/admin/verifications' as const : null },
   ];
 
   // Recent signups

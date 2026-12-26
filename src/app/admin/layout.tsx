@@ -4,15 +4,16 @@ import { isOn } from '@/lib/config/features';
 import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
 import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2 } from 'lucide-react';
 
+// "as const" keeps every address as it is written, so that the build can check it
 const adminNav = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/users', icon: Users, label: 'Users' },
-  ...(isOn('licenceApproval') ? [{ href: '/admin/verifications', icon: ShieldCheck, label: 'Verifications' }] : []),
-  ...(isOn('hotels') ? [{ href: '/admin/tenants', icon: Building2, label: 'Tenants' }] : []),
-  ...(isOn('oldTrips') ? [{ href: '/admin/rides', icon: Car, label: 'Rides' }] : []),
-  ...(isOn('reports') ? [{ href: '/admin/reports', icon: Flag, label: 'Reports' }] : []),
-  ...(isOn('paidPlans') ? [{ href: '/admin/subscriptions', icon: CreditCard, label: 'Subscriptions' }] : []),
-  ...(isOn('oldTrips') ? [{ href: '/admin/analytics', icon: BarChart3, label: 'Analytics' }] : []),
+  { href: '/admin' as const, icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/admin/users' as const, icon: Users, label: 'Users' },
+  ...(isOn('licenceApproval') ? [{ href: '/admin/verifications' as const, icon: ShieldCheck, label: 'Verifications' }] : []),
+  ...(isOn('hotels') ? [{ href: '/admin/tenants' as const, icon: Building2, label: 'Tenants' }] : []),
+  ...(isOn('oldTrips') ? [{ href: '/admin/rides' as const, icon: Car, label: 'Rides' }] : []),
+  ...(isOn('reports') ? [{ href: '/admin/reports' as const, icon: Flag, label: 'Reports' }] : []),
+  ...(isOn('paidPlans') ? [{ href: '/admin/subscriptions' as const, icon: CreditCard, label: 'Subscriptions' }] : []),
+  ...(isOn('oldTrips') ? [{ href: '/admin/analytics' as const, icon: BarChart3, label: 'Analytics' }] : []),
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

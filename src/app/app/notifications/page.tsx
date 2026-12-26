@@ -27,9 +27,9 @@ const NOTIFICATION_ICONS: Record<string, string> = {
 };
 
 // The page that a notice leads to. Null when it has none, or when that page is switched off.
-function getNotificationLink(data: Record<string, unknown>): string | null {
-  if (data.leg_id && isOn('jobDetails')) return `/app/ride/${data.leg_id}`;
-  if (data.conversation_id && isOn('chat')) return `/app/messages/${data.conversation_id}`;
+function getNotificationLink(data: Record<string, unknown>) {
+  if (data.leg_id && isOn('jobDetails')) return `/app/ride/${data.leg_id}` as const;
+  if (data.conversation_id && isOn('chat')) return `/app/messages/${data.conversation_id}` as const;
   return null;
 }
 
