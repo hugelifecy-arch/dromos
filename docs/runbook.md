@@ -401,8 +401,11 @@ needs a new build.
 3. The owner confirms the sentences in the table below. Change a sentence first
    if it is not true, in both languages, and write the date into
    `START_PAGE_CHANGED` in `src/lib/content/start-page.ts`.
-4. Somebody who speaks Greek as first language reads `/`, the two texts that the
-   buttons put into WhatsApp, and the Greek sentence on the page "not found".
+4. Somebody who speaks Greek as first language reads all Greek sentences in
+   `src/lib/content/start-page.ts`, also the two that the buttons put into
+   WhatsApp, and the one in `src/app/not-found.tsx`. Looking at `/` is not
+   enough: the new page is not online yet, and without the operator data a part
+   of the sentences is missing.
 5. Enter the operator data in Vercel, for "Production". The first four are
    needed, and the phone number must have WhatsApp.
 6. Merge. Vercel builds the new version and puts it online by itself. If the
@@ -441,8 +444,12 @@ needs a new build.
 - **Add an account.** Under Authentication, Users, with a confirmed e-mail
   address and a password. The person signs in and opens `/auth/onboarding` once
   to enter name and phone number.
-- **Delete an account.** Under Authentication, Users. The profile, the legs and
-  the licence details go with it.
+- **Delete an account.** First delete the pictures from the feed, because they do
+  not go with the account: under Storage, `post-images`, the folder that has the
+  id of the account as its name. Then delete the account under Authentication,
+  Users. The profile, the posts, the legs and the licence details go with it. If
+  this is refused, a leg still names the person: empty the field
+  `handed_off_from` of that leg in the table `empty_legs`.
 
 **To open the registration again:**
 
