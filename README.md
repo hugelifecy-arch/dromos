@@ -97,6 +97,9 @@ npm run typecheck   # checks the types, test files are left out
 npm run build       # production build
 ```
 
+If a page or API route was removed or moved, delete `.next` before the type
+check, or it will still look for the old file.
+
 `npm run lint` is not set up yet.
 
 ## Project Structure
