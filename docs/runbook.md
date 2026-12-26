@@ -63,8 +63,10 @@ the common shape; per-integration specifics are in §3–§6.
 **Before flipping:**
 
 1. Migrations are already applied on the target Supabase project. `supabase
-   db push` covers 001 through 016; confirm by listing migrations on the
-   dashboard.
+   db push` covers 001 through 017 (17 files); confirm by listing migrations on
+   the dashboard. A file belongs in `supabase/migrations` only after the
+   decision to apply it: files there can be applied automatically after every
+   change of `main`.
 2. All required env vars from §1 are present in the target environment
    (Vercel Preview + Production have separate scopes — set in the one you
    intend to flip).
@@ -360,3 +362,84 @@ To switch a function off, go the same way back.
 | `licenceApproval` | Licence applications in the office |
 | `reports` | Reported content in the office |
 | `oldTrips` | Trips and analytics in the office |
+| `callbackForm` | Call-back form on the start page and its list in the office, see §11 |
+
+---
+
+## 11. Call-back form
+
+**What lights up:** the start page shows a form for a name and a phone number,
+and its two buttons lead there instead of to WhatsApp. The office finds the
+numbers at `/admin/callbacks`, calls them and deletes them.
+
+**To switch it on:**
+
+1. The owner decides.
+2. Try `database/proposed/callback_requests.sql` on a copy of the database. The
+   head of the file says how, and it holds the way back.
+3. Run the whole file once in the SQL editor of the project. Either everything
+   is there afterwards or nothing.
+4. Move the file to `supabase/migrations/` with the next free number, for
+   example `018_callback_requests.sql`. Change the path in
+   `src/lib/services/callback/request.test.ts` and in the comments that name it.
+   Change also the head of the file, which still calls it proposed, and the
+   number of files in §2 and in the README.
+
+   Before this change reaches `main`, enter the file in the list of applied
+   files of the project. Otherwise a tool runs it a second time and stops with
+   an error, because the table is there already:
+   ```bash
+   supabase link --project-ref <project reference>   # after "supabase login"
+   supabase migration repair --status applied 018 --remote
+   supabase migration list --remote                  # 018 must stand on both sides
+   ```
+   Tried with version 3.8.0 of the tool and a local database: after the entry
+   `supabase db push` has nothing to do. Not tried: the hosted project (`login`,
+   `link`, `--remote`) and the service that applies files after a change of
+   `main`.
+5. Set the operator data in Vercel: the `OPERATOR_*` settings, explained in
+   `.env.example`. Without them the page shows no form.
+6. Switch `callbackForm` on as described in §9. Also write the date into
+   `START_PAGE_CHANGED` in `src/lib/content/start-page.ts`.
+
+**Test it right after the deploy, on a phone:**
+
+1. Press the second button on `/`. The form must have "Έχω δουλειές να δώσω"
+   chosen. Send your own number and wait for the thank-you text.
+2. Send the same number once more from `/en`.
+3. Sign in as administrator. The card "Numbers to call" on the dashboard counts
+   your number, and `/admin/callbacks` shows it once, with the details of the
+   second time. Tap it to call, press "Called", take that back, then delete it.
+
+**Every day:** somebody must look at the list. The product sends no message when
+a number comes in. A red mark shows who has waited longer than two days.
+
+**Somebody wants the number deleted:** press "Delete" at `/admin/callbacks` on
+the same day. Delete it also where you noted it for the call.
+
+**Automatic deletion:** a job in the database deletes every night at 03:17 UTC
+the rows that are older than 175 days, called or not. So no number stays longer
+than six months. Check once a month in the SQL editor that the job ran:
+```sql
+select status, return_message, start_time
+from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'delete-old-callback-requests')
+order by start_time desc
+limit 5;
+```
+Every night has a line with `succeeded`. `DELETE 3` means that three rows were
+deleted.
+
+**A visitor reads "That did not work":** the log of the server says why, without
+name and number. The line begins with `Call-back request not sent:`, then
+follows the reason, for example:
+
+| Reason | Meaning |
+|---|---|
+| `busy, too many requests came in` | The brake of the database is on. It ends by itself |
+| `answer 404, code PGRST202` | The function is not in the database, see step 3 |
+| `no usable answer, TimeoutError` | The database gave no answer within eight seconds |
+
+**To switch it off again:** call or delete the numbers first, because the list
+goes together with the form. Then undo step 6 and deploy. What is still in
+the table stays there, and the job deletes it when it is old enough.

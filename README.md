@@ -111,6 +111,8 @@ at build time.
 - Without them the page has no buttons and no foot. The same happens when one
   of the first four is missing or cannot be right; the build log then names the
   setting.
+- With the switch `callbackForm` the two buttons lead to a form on the page
+  instead of WhatsApp, see [`docs/runbook.md`](docs/runbook.md), §11.
 - A change of the settings needs a new build.
 - Every sentence must be true on the day it goes online. After a change of the
   texts, write the date into `START_PAGE_CHANGED`: the site map shows it.
