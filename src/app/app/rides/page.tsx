@@ -35,22 +35,40 @@ export default function RidesPage() {
   // Once there is a list, it stays on the screen until the answer to a newer request is there
   const [answer, setAnswer] = useState<Answer | 'loading' | 'failed'>('loading');
   const [round, setRound] = useState(0);
-  const loadAgain = useCallback(() => setRound((n) => n + 1), []);
   // The first request goes out at once, every later one waits until the typing stops
   const delay = useRef(0);
+  const refresh = useRef(() => {});
 
   useEffect(() => {
     let outdated = false;
-    const timer = setTimeout(async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let asked = 0;
+    let shown = 0;
+
+    const load = async () => {
+      timer = undefined;
+      const number = ++asked;
+      // A slow answer can come after the answer to a newer request, then it is too old
+      const show = (next: Answer | 'failed') => {
+        if (outdated || number < shown) return;
+        shown = number;
+        setAnswer(next);
+      };
       try {
         const legs = await listOpenLegs(supabase, filters, new Date());
-        if (!outdated) setAnswer({ legs, filtered: isFiltered(filters) });
+        show({ legs, filtered: isFiltered(filters) });
       } catch (error) {
         if (outdated) return;
         console.error('The list of legs could not be loaded:', error);
-        setAnswer('failed');
+        show('failed');
       }
-    }, delay.current);
+    };
+
+    // A request that still waits will see the newest change too, so it is not put off
+    refresh.current = () => {
+      timer ??= setTimeout(load, delay.current);
+    };
+    refresh.current();
     delay.current = 500;
 
     return () => {
@@ -59,8 +77,8 @@ export default function RidesPage() {
     };
   }, [supabase, filters, round]);
 
-  // Real-time: refresh list when legs change
-  useRealtimeLegs(loadAgain);
+  // Real-time: refresh list when legs change. The effect does not start again, so an answer on its way still counts
+  useRealtimeLegs(useCallback(() => refresh.current(), []));
 
   const handleFilterChange = (key: keyof LegFilters, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -73,7 +91,7 @@ export default function RidesPage() {
 
   const tryAgain = () => {
     setAnswer('loading');
-    loadAgain();
+    setRound((n) => n + 1);
   };
 
   const count = typeof answer === 'string' ? 0 : answer.legs.length;
