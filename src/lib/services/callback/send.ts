@@ -1,7 +1,7 @@
 // Sends the call-back form of the start page to the database. Runs on the
 // server only, action.ts is the way in.
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Operator } from '@/lib/config/operator';
 import { checkRequest, type CallbackField } from './request';
 
@@ -49,9 +49,14 @@ export async function sendCallback(
   }
 
   // The public key and no session: only visitors may call this function, and an administrator can try the form too.
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  let supabase: SupabaseClient;
+  try {
+    supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch {
+    return failed('the address or the public key of the database is missing or wrong');
+  }
   const { name, phone, district, side, language, source } = check.request;
   const { data, error, status } = await supabase
     .rpc('request_callback', {

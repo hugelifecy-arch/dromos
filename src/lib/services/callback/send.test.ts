@@ -151,6 +151,21 @@ test('failure: no connection', async (t) => {
   assertLogged(log(), /no .*answer/);
 });
 
+test('failure: the address or the public key of the database is missing or wrong', async (t) => {
+  const wrongSettings = [
+    { NEXT_PUBLIC_SUPABASE_URL: '' },
+    { NEXT_PUBLIC_SUPABASE_URL: 'database.example.test' },
+    { NEXT_PUBLIC_SUPABASE_ANON_KEY: '' },
+  ];
+  for (const settings of wrongSettings) {
+    const { requests, log } = await start(t);
+    Object.assign(process.env, settings);
+    assert.deepEqual(await sendCallback(form(), SHOWN), FAILED);
+    assert.deepEqual(requests, []);
+    assertLogged(log(), /address.*key/);
+  }
+});
+
 test('failure: no answer, or only the beginning of one, within eight seconds', async (t) => {
   // The test does not wait that long: it notes the limit and makes it short.
   const limits: number[] = [];
