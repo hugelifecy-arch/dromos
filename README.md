@@ -27,7 +27,7 @@ right place to start if you are joining the project or evaluating it.
 |---|---|
 | [`docs/cyprus-taxi-empty-leg-strategy.md`](docs/cyprus-taxi-empty-leg-strategy.md) | Business strategy: model, value prop, features, scaling, risks |
 | [`docs/cyprus-taxi-technical-spec.md`](docs/cyprus-taxi-technical-spec.md) | Engineering plan + state-of-build mapped to strategy pillars |
-| [`docs/runbook.md`](docs/runbook.md) | Ops handbook for dark-flag external integrations |
+| [`docs/runbook.md`](docs/runbook.md) | Ops handbook for dark-flag external integrations and the switches in the app |
 | [`docs/superpowers/specs/2026-04-26-business-concept-audit.md`](docs/superpowers/specs/2026-04-26-business-concept-audit.md) | Gap analysis + prioritised next-90-days plan |
 | [`docs/cofounder-search.md`](docs/cofounder-search.md) | Cypriot collaborator search: channels, criteria, outreach templates |
 | [`docs/90-day-validation-plan.md`](docs/90-day-validation-plan.md) | Tracker for the strategy doc's 90-day customer-validation plan |
@@ -48,18 +48,25 @@ right place to start if you are joining the project or evaluating it.
 - **Language:** TypeScript
 - **i18n:** Greek (default) + English; passenger-facing RU/HE/DE planned
 
+## Switches in the app
+
+Functions that are not ready are switched off in
+[`src/lib/config/features.ts`](src/lib/config/features.ts): no menu shows them,
+and their addresses answer "not found". What is off now and how to bring a
+function back stands in [`docs/runbook.md`](docs/runbook.md), §9.
+
 ## Sandbox-dark integrations
 
 External-contract integrations ship dark behind feature flags and flip on
-when credentials land. See [`docs/runbook.md`](docs/runbook.md) for the
-flip checklist per integration.
+when credentials land. Some also need their switch in the app. See
+[`docs/runbook.md`](docs/runbook.md) for the flip checklist per integration.
 
-| Flag | Sprint | Blocker |
-|---|---|---|
-| `WHATSAPP_BOT_ENABLED` | S11 | Twilio account |
-| `WHATSAPP_VOICE_ENABLED` | S12 | OpenAI + Anthropic API keys |
-| `FLIGHT_MATCH_ENABLED` | S13 | AviationStack contract |
-| `JCC_ENABLED` | S16 | JCC merchant account + secret |
+| Flag | Switch in the app | Sprint | Blocker |
+|---|---|---|---|
+| `WHATSAPP_BOT_ENABLED` | none | S11 | Twilio account |
+| `WHATSAPP_VOICE_ENABLED` | none | S12 | OpenAI + Anthropic API keys |
+| `FLIGHT_MATCH_ENABLED` | `flights` | S13 | AviationStack contract |
+| `JCC_ENABLED` | `paidPlans` | S16 | JCC merchant account + secret |
 
 ## Getting Started
 
@@ -107,20 +114,23 @@ check, or it will still look for the old file.
 ```
 src/
   app/
-    (landing)     - Public landing page & pricing
+    page.tsx      - Public landing page
+    pricing/      - Public pricing page
     auth/         - Login, signup, onboarding, OAuth callback
-    app/          - Authenticated driver app (post legs, browse, messages, earnings, tax, etc.)
+    app/          - Authenticated driver app (list of legs, post, feed, notifications, profile, …)
     concierge/    - Hotel-tenant portal + embeddable quote widget
-    admin/        - Admin dashboard + verifications panel
-    api/          - API routes (whatsapp webhook, flight poll, jcc callback, concierge quote, …)
+    admin/        - Admin dashboard, users, …
+    api/          - API routes (empty legs, licence applications, whatsapp webhook, …)
   components/ui/  - Shared UI components
   lib/
-    services/     - Pricing engine, flight-match, whatsapp, heatmap, concierge, jcc, tax
+    config/       - Switches for the functions of the app
+    services/     - Pricing engine, list of legs, flight-match, whatsapp, heatmap, concierge, jcc, tax
     types/        - TypeScript types
-    constants/    - Districts, locations, plan tiers
+    constants/    - Districts, locations, taxi types
     i18n.ts       - Greek / English strings
+  middleware.ts   - Login check, "not found" for what is switched off
 supabase/
-  migrations/     - Database schema (001 – 016)
+  migrations/     - Database schema (001 to 017)
 docs/             - Strategy, spec, runbook, audit, supporting briefs
 ```
 

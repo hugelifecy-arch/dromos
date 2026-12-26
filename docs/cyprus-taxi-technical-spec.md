@@ -53,7 +53,8 @@ grouped by strategy pillar:
   `WHATSAPP_BOT_ENABLED` (S11), `WHATSAPP_DEV_STUB` (S11),
   `FLIGHT_MATCH_ENABLED` (S13), `JCC_ENABLED` (S16). Migrations + service
   code land immediately; flipping the flag is a one-line change once
-  credentials land. Full operational details, including the per-flag
+  credentials land. Flights and JCC also need their switch in
+  `src/lib/config/features.ts`. Full operational details, including the per-flag
   verification checklist after a flip, live in
   [`runbook.md`](./runbook.md).
 - **Defense-in-depth** on the regulatory ceiling: `pricing.ts` enforces in

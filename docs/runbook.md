@@ -8,6 +8,7 @@ then this / verify that* checklist.
 Everything that ships on `main` is safe to deploy — all external-contract
 integrations default to dark. This runbook is what you reach for when a
 credential lands and you need to flip a switch without regressing anything.
+Functions of the app that are not ready have a switch of their own, see §9.
 
 ---
 
@@ -47,6 +48,10 @@ credential lands and you need to flip a switch without regressing anything.
 Vars not listed here (cookie secrets, NextAuth URLs, etc.) are covered by
 the standard Vercel deployment guide.
 
+The addresses for flights, payments and the handoff also need their switch in
+the app (§9). While it is off they answer "not found", whatever the variables
+above say.
+
 ---
 
 ## 2. Flipping a sandbox-dark integration on
@@ -67,13 +72,15 @@ the common shape; per-integration specifics are in §3–§6.
 
 **Flip sequence:**
 
-1. Set the integration's feature flag to `true` in the environment.
-2. Redeploy (Vercel will not re-read env vars without a redeploy).
-3. Hit the integration's smoke-test endpoint (§3–§6) with the test
+1. Switch its function on in the app (§9): `flights` for §4, `paidPlans`
+   for §5, `earnings` for §6. The WhatsApp bot (§3) has no switch there.
+2. Set the integration's feature flag to `true` in the environment.
+3. Redeploy (Vercel will not re-read env vars without a redeploy).
+4. Hit the integration's smoke-test endpoint (§3–§6) with the test
    identity. Confirm the expected row lands in the right Supabase table.
-4. Watch logs for 60 seconds; look for any 500s or signature-verification
+5. Watch logs for 60 seconds; look for any 500s or signature-verification
    failures.
-5. If anything is off, flip the flag back to `false` and investigate —
+6. If anything is off, flip the flag back to `false` and investigate —
    DO NOT leave a partially-working integration on.
 
 **Post-flip monitoring** (first 24h): Supabase Studio's "Logs" tab plus the
@@ -154,7 +161,8 @@ route plausibly feeds an inbound passenger. Drivers see the inbox at
    Authorization: Bearer <FLIGHT_MATCH_CRON_SECRET>
    ```
    every 15 minutes.
-5. Set `FLIGHT_MATCH_ENABLED=true` and redeploy.
+5. Switch `flights` on in the app (§9), set `FLIGHT_MATCH_ENABLED=true` and
+   redeploy.
 
 **Smoke test:**
 
@@ -202,7 +210,8 @@ same way.
 4. Set `JCC_GATEWAY_URL`:
    - Sandbox: `https://gateway-test.jcc.com.cy/payment/Payment` (default)
    - Production: the URL JCC gave you (typically `gateway.jcc.com.cy`)
-5. Set `JCC_ENABLED=true` and redeploy.
+5. Switch `paidPlans` on in the app (§9), and `hotels` too if hotel tenants
+   shall buy seats. Set `JCC_ENABLED=true` and redeploy.
 
 **Smoke test:**
 
@@ -240,7 +249,7 @@ same way.
 
 **Flip checklist:**
 
-None. The feature is live the moment the migration lands. No env flag.
+1. Switch `earnings` on in the app (§9) and deploy. There is no env flag.
 
 **Smoke test:**
 
@@ -295,10 +304,57 @@ Exceptions:
 
 - **S10 (Greek copy rewrite)** — not feature-flagged. Revert the
   `i18n.ts` commit if the copy change causes a regression.
-- **S14 (heatmap)** — no flag; disable by removing the `/app/heatmap`
-  link in the navigation and letting the page exist as a dead URL.
+- **S14 (heatmap), S15 (concierge), S17 (tax export), S18 (handoff)**: no
+  env flag. Switch them off in the app (§9): `demandMap`, `hotels`,
+  `earnings`, `handoff`.
 
 If a migration itself needs reverting, that's a proper incident: Supabase
 doesn't auto-generate down-migrations, so write the revert SQL by hand
 and apply it through the dashboard. Do not `drop` the migration file —
 that will desync the tracked history.
+
+---
+
+## 9. Switches in the app
+
+One file says which functions of the app are open:
+[`src/lib/config/features.ts`](../src/lib/config/features.ts). It has one
+entry for each function, with the pages and server addresses that belong to it.
+
+**Off means:** no menu shows the function, and its addresses answer "not
+found" (404) for everybody, also for the office. Its code and its data stay
+as they are.
+
+**To bring a function back:**
+
+1. Make it work and try every page of it on a phone. An integration also
+   needs its checklist in §3–§6.
+2. Set `on: true` in `features.ts` and add its addresses to the open list in
+   `features.test.ts`, which stands next to it. The menu entries come back by
+   themselves.
+3. Take its line out of the table below, run the checks from the README and
+   deploy. A switch is a part of the code, not a setting of the environment.
+
+To switch a function off, go the same way back.
+
+**Off now:**
+
+| Switch | Function |
+|---|---|
+| `airportQueue` | Queue at the airports |
+| `demandMap` | Map of the demand |
+| `flights` | Arrivals and suggestions for flights |
+| `earnings` | Earnings and tax export |
+| `hotels` | Portal for hotels, and their page in the office |
+| `companyAccounts` | Company accounts |
+| `fleet` | Fleet board |
+| `handoff` | Handing a leg to a trusted colleague |
+| `paidPlans` | Paid plans and payments |
+| `driverDirectory` | Search for drivers (the page of one driver is open) |
+| `jobDetails` | Page of one leg, and taking a leg (the list of legs is open) |
+| `chat` | Messages between drivers |
+| `priceOffers` | Price offers inside the messages |
+| `noticeSettings` | Settings for notices |
+| `licenceApproval` | Licence applications in the office |
+| `reports` | Reported content in the office |
+| `oldTrips` | Trips and analytics in the office |
