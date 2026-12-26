@@ -83,10 +83,17 @@ export async function listOpenLegs(supabase: SupabaseClient, filters: LegFilters
   const { data: legs } = await query.throwOnError();
   if (legs.length === 0) return [];
 
+  // The legs are there, so they do not wait long for the names: one try, three seconds at most.
+  // Older phones do not know AbortSignal.timeout.
+  const limit = new AbortController();
+  const timer = setTimeout(() => limit.abort(), 3000);
   const { data: sellers, error } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url, is_verified, rating_avg')
-    .in('id', Array.from(new Set(legs.map((leg) => leg.seller_id))));
+    .in('id', Array.from(new Set(legs.map((leg) => leg.seller_id))))
+    .retry(false)
+    .abortSignal(limit.signal);
+  clearTimeout(timer);
   if (error) console.error('The names of the sellers could not be loaded:', error);
 
   return legs.map(({ seller_id, ...leg }) => {

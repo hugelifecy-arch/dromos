@@ -31,8 +31,8 @@ interface Answer {
   body: unknown;
 }
 
-// Plays the data interface: one answer for each table. Writes down table and query of every request.
-async function startDatabase(t: TestContext, answers: { empty_legs?: Answer; profiles?: Answer }) {
+// Plays the data interface: one answer for each table, or none at all. Writes down table and query of every request.
+async function startDatabase(t: TestContext, answers: { empty_legs?: Answer; profiles?: Answer | 'silence' }) {
   const requests: Record<string, string | string[]>[] = [];
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '', 'http://localhost');
@@ -43,12 +43,17 @@ async function startDatabase(t: TestContext, answers: { empty_legs?: Answer; pro
       query[name] = values.length === 1 ? values[0] : values;
     }
     requests.push(query);
-    const { status = 200, body } = answers[table as keyof typeof answers] ?? { body: [] };
+    const answer = answers[table as keyof typeof answers] ?? { body: [] };
+    if (answer === 'silence') return;
+    const { status = 200, body } = answer;
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body));
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => server.close());
+  t.after(() => {
+    server.close();
+    server.closeAllConnections();
+  });
   const supabase = createClient(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, 'anon', {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -94,12 +99,20 @@ test('it throws when the legs cannot be loaded', async (t) => {
   await assert.rejects(list(), { message: 'broken' });
 });
 
-test('it gives back the list with "Driver" as name when only the names cannot be loaded', async (t) => {
+test('it gives back the list with "Driver" as name when only the names cannot be loaded, without a second try', async (t) => {
   t.mock.method(console, 'error', () => {});
-  const { list } = await startDatabase(t, {
+  const { requests, list } = await startDatabase(t, {
     empty_legs: { body: [leg('1', MARIA)] },
-    profiles: { status: 500, body: { message: 'broken' } },
+    // The data library repeats a request by itself after this status
+    profiles: { status: 503, body: { message: 'broken' } },
   });
+  assert.deepEqual((await list()).map(({ id, seller }) => [id, seller.full_name]), [['1', 'Driver']]);
+  assert.deepEqual(requests.map(({ table }) => table), ['empty_legs', 'profiles']);
+});
+
+test('it does not wait for names that never come', { timeout: 10_000 }, async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { list } = await startDatabase(t, { empty_legs: { body: [leg('1', MARIA)] }, profiles: 'silence' });
   assert.deepEqual((await list()).map(({ id, seller }) => [id, seller.full_name]), [['1', 'Driver']]);
 });
 
