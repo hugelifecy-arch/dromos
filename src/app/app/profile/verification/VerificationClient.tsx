@@ -158,7 +158,7 @@ export default function VerificationClient({ operator }: { operator: Operator | 
         {!loading && existing && existing.verification_status === 'rejected' && (
           <div className="rounded-xl border border-red-900/50 bg-red-950/30 p-4 flex items-start gap-3">
             <ShieldAlert className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-red-100 space-y-1">
+            <div className="min-w-0 text-sm text-red-100 space-y-1">
               <p className="font-semibold">Your application was not accepted.</p>
               {existing.rejection_reason && (
                 <p className="text-red-200">Reason: {existing.rejection_reason}</p>
