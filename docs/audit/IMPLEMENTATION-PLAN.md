@@ -180,6 +180,7 @@ In the small order the repair itself can fall away completely, because the new c
 | Database and app do not fit for some minutes | Seven pages show errors | Both go live directly after each other, in a quiet hour. Today there is one account |
 | A test passes here but not with the real service | The run in the test project | No go-live before this run |
 | After a tap a page shows the old state | Was measured: the usual refresh failed in 14 of 40 taps, loading the page again in 0 of 30 | The repair loads the page again. Nobody "improves" this without a new measurement |
+| A change of `main` sends database files to production without a question | After every change of `main` GitHub shows an attempt of Supabase. All 10 so far failed (12-INFRASTRUCTURE.md, chapter 5.1) | Before DR-013 nobody puts a new file into the folder `supabase`. DR-013 begins with switching this off |
 | The way back is needed days later | New data exists | Use it within hours. Later faults are corrected forward |
 | Somebody asks for "one more function" | Not on the list | It waits for the next gate |
 

@@ -44,7 +44,7 @@ All 22 points of your brief.
 | Preview deployments | Vercel can build a page for each proposed change. But settings are missing, so sign-in and all app pages answer with error 500 (OPS-04) |
 | GitHub workflow | 22 pull requests in April 2026, then changes went straight to `main` (chapter 4) |
 | Pipeline (CI/CD) | **None.** No `.github` folder, no `test` command (OPS-01) |
-| Database migrations | 17 files that stop at 007, 014 and 015. The most urgent technical point (OPS-02) |
+| Database migrations | 17 files that stop at 007, 014 and 015. Supabase tries to apply them to production by itself, so far without success (5.1). The most urgent technical point (OPS-02) |
 | Deployment reliability | The build works (compiled in 16.7 seconds). Nothing checks the new version (chapter 6) |
 | Rollback | **Not enough.** The "one-line rollback" of the runbook is only four switches. The database has no way back (5.4, 6.2) |
 | Monitoring, error tracking | **None.** `/api/health` answers 404. 16 places write errors to the console, where nobody looks (OPS-10) |
@@ -329,15 +329,18 @@ The [release file](appendix/12-release.yml) appears in GitHub as a button. It as
 
 So nobody can make a second copy, and nobody knows what the next change will do. Whoever "repairs" the files and sends them to production could undo corrections that exist only there.
 
-### 5.2 Repair in six steps
+**Supabase already tries to send them.** The live project is linked to the repository at GitHub. After every change of `main`, Supabase tries to apply the files of the folder `supabase` to production by itself, also when none of them was changed. GitHub shows 10 such attempts between 24 April and 8 October 2026, and all of them failed (**Verified**, read on 26 December 2026). Five failed because the tables exist already, four because the list of applied files did not match the folder, the last one because the database did not answer. So production is protected by chance and not by a decision.
+
+### 5.2 Repair in seven steps
 
 A starting file with the production structure of 24 December is ready and is delivered privately. In the local copy it shows 0 differences in 406 objects and 98 access rules ([08, chapter 12](08-DATABASE-AUDIT.md)).
 
 1. **Backup first** (chapter 9).
-2. Move the 17 old files to an archive folder.
-3. Only when the repository is private (LEG-25): run `supabase init`. Put the starting file into `supabase/migrations/`, and as second file the first package of access rules, which is installed by then.
-4. Prove it: build an empty database from the folder and compare it with production. 0 differences.
-5. On production change only the list of applied files, not the database:
+2. **Switch off the attempts of 5.1:** Supabase dashboard, Project Settings, Integrations, GitHub, option "Deploy to production" ([sources](appendix/12-SOURCES.md)). After step 6 they would succeed, and every new file in `main` would change production without a question. Later the release button (4.4) sends the files.
+3. Move the 17 old files to an archive folder.
+4. Only when the repository is private (LEG-25): run `supabase init`. Put the starting file into `supabase/migrations/`, and as second file the first package of access rules, which is installed by then.
+5. Prove it: build an empty database from the folder and compare it with production. 0 differences.
+6. On production change only the list of applied files, not the database:
 
 ```bash
 supabase link --project-ref <project reference>                         # after "supabase login": connects this folder with production
@@ -348,9 +351,9 @@ supabase migration repair --status applied <number of the second file> --remote 
 supabase db push --dry-run --remote                                    # must answer: nothing to do
 ```
 
-6. Switch on the checks of 4.3.
+7. Switch on the checks of 4.3.
 
-According to the [official description](appendix/12-SOURCES.md) `migration repair` "updates the tracking table only". We did not run the commands. Try them on the test project first. Step 5 writes to the live project and needs your approval.
+According to the [official description](appendix/12-SOURCES.md) `migration repair` "updates the tracking table only". We did not run the commands. Try them on the test project first. Step 6 writes to the live project and needs your approval.
 
 ### 5.3 Seven rules for every change
 

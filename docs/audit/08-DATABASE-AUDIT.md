@@ -409,7 +409,7 @@ The file (2,321 lines) contains every access rule of today, so it is delivered p
 
 ### 12.3 Order of the repair
 
-The six steps with the commands are in [12, chapter 5.2](12-INFRASTRUCTURE.md). **Production itself is not changed,** only its list of applied files is corrected. Never run the starting file there.
+The seven steps with the commands are in [12, chapter 5.2](12-INFRASTRUCTURE.md). **Production itself is not changed,** only its list of applied files is corrected. Never run the starting file there.
 
 ### 12.4 Rules for every later change
 

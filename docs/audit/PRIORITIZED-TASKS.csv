@@ -120,6 +120,7 @@ Steps:
 "DR-013","One proven starting point for the database","Task","P0","Solid ground","Days 8 to 14","2027-01-17","App trial with known drivers","Database","devops","Developer","12","24","0","0","720","1440","none","DR-002 DR-004 DR-008","OPS-02","","The files in the repository cannot rebuild the production database. Every later change would be a guess.
 
 Steps:
+- First switch off the option ""Deploy to production"" in the GitHub settings of the Supabase project. Otherwise every new file in main changes production without a question as soon as the list of applied files is right.
 - Only when the repository is private (DR-002): take the present production structure as the new first file and move the old files to an archive folder.
 - Production already has the first package of access rules then (DR-004). Put it into the folder as the second file.
 - Prove 0 differences on an empty database.
