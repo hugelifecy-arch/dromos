@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { AFTER_LOGIN, APP_NAME } from '@/lib/constants';
 import { isOn } from '@/lib/config/features';
 import ReloadAfterSignOut from '@/components/ui/ReloadAfterSignOut';
-import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2 } from 'lucide-react';
+import { LayoutDashboard, Users, Car, CreditCard, BarChart3, ShieldCheck, Flag, Building2, Phone } from 'lucide-react';
 
 // "as const" keeps every address as it is written, so that the build can check it
 const adminNav = [
   { href: '/admin' as const, icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/users' as const, icon: Users, label: 'Users' },
+  ...(isOn('callbackForm') ? [{ href: '/admin/callbacks' as const, icon: Phone, label: 'Call back' }] : []),
   ...(isOn('licenceApproval') ? [{ href: '/admin/verifications' as const, icon: ShieldCheck, label: 'Verifications' }] : []),
   ...(isOn('hotels') ? [{ href: '/admin/tenants' as const, icon: Building2, label: 'Tenants' }] : []),
   ...(isOn('oldTrips') ? [{ href: '/admin/rides' as const, icon: Car, label: 'Rides' }] : []),

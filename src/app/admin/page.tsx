@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase-server';
-import { Users, ShieldCheck } from 'lucide-react';
+import { Users, ShieldCheck, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { isOn } from '@/lib/config/features';
 
@@ -16,9 +16,17 @@ export default async function AdminDashboard() {
     .select('*', { count: 'exact', head: true })
     .eq('verification_status', 'pending');
 
+  // Numbers that visitors left and nobody has called yet
+  const { count: numbersToCall } = isOn('callbackForm')
+    ? await supabase.from('callback_requests').select('*', { count: 'exact', head: true }).is('called_at', null)
+    : { count: null };
+
   const stats = [
     { label: 'Total Users', value: usersCount || 0, icon: Users, color: 'text-blue-400 bg-blue-400/10', href: '/admin/users' as const },
     { label: 'Waiting applications', value: waitingApplications || 0, icon: ShieldCheck, color: 'text-orange-400 bg-orange-400/10', href: isOn('licenceApproval') ? '/admin/verifications' as const : null },
+    ...(isOn('callbackForm')
+      ? [{ label: 'Numbers to call', value: numbersToCall ?? '?', icon: Phone, color: 'text-green-400 bg-green-400/10', href: '/admin/callbacks' as const }]
+      : []),
   ];
 
   // Recent signups
