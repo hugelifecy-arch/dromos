@@ -119,7 +119,7 @@ at build time.
 
 ## Checks
 
-Run these three before every merge into `main` (Node 22 or newer):
+Run these three before every merge into `main` (Node 22.15 or newer):
 
 ```bash
 npm test            # runs every src/**/*.test.ts
