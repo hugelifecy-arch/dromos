@@ -41,7 +41,9 @@ export default function CallbacksPage() {
       {entries === 'loading' ? (
         <p className="text-surface-400">Loading...</p>
       ) : entries === 'failed' ? (
-        <p className="text-surface-300">
+        // A browser that translates the page moves every text, and React does not find it again. With the key it
+        // replaces the whole line.
+        <p key="failed" className="text-surface-300">
           The list could not be loaded.{' '}
           <button onClick={load} className="py-3 text-brand-400 hover:text-brand-300 underline">Try again.</button>
         </p>
@@ -99,7 +101,8 @@ function Entry({ entry, onChange }: { entry: CallbackEntry; onChange: (changed: 
           className={`${BUTTON} ${called ? 'bg-green-500/20 text-green-400' : 'bg-surface-800 hover:bg-surface-700 text-white'}`}
         >
           {called && <Check className="w-4 h-4" />}
-          Called
+          {/* In a <span>, so that React finds the place for the mark on a translated page too */}
+          <span>Called</span>
         </button>
         <button
           onClick={() => confirm(`Delete the number of ${entry.name}?`) && run(() => deleteCallback(supabase, entry.id))}
