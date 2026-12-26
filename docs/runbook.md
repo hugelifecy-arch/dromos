@@ -19,6 +19,7 @@ Functions of the app that are not ready have a switch of their own, see §9.
 | `NEXT_PUBLIC_SUPABASE_URL` | — (required) | Supabase dashboard | Public Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | — (required) | Supabase dashboard | Anon (RLS-scoped) key for client + middleware |
 | `SUPABASE_SERVICE_ROLE_KEY` | — (required) | Supabase dashboard | Service-role key used by cron + webhooks; bypasses RLS |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | ops | Public address of the app. The answers of the WhatsApp bot and the Stripe checkout link to it |
 | `STRIPE_SECRET_KEY` | — | Stripe dashboard | Stripe API key (existing flow) |
 | `STRIPE_WEBHOOK_SECRET` | — | Stripe dashboard | Stripe webhook signing secret |
 | **S11 WhatsApp bot** | | | |
@@ -106,7 +107,8 @@ for them to confirm with ΝΑΙ.
      **byte-identical**, no query string, no trailing slash. Twilio signs
      the exact URL it POSTed.
 2. Set `WHATSAPP_BOT_ENABLED=true`. Leave `WHATSAPP_DEV_STUB` unset /
-   `false`.
+   `false`. Set `NEXT_PUBLIC_APP_URL` to the public address of the app: the
+   answers of the bot link to it.
 3. For voice extraction (S12), set `WHATSAPP_VOICE_ENABLED=true` and
    ensure `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` are populated. The
    voice branch also requires the Twilio credentials above to fetch the
